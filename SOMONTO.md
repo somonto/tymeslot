@@ -29,6 +29,10 @@ Tymeslot-Version.
   an die einbettende Seite, die scrollt. `assets/js/somonto_weiter_scroll.js`, `assets/js/iframe_embed.js`
 - Erstes Laden (Quill): Preload der beiden per `@import` geladenen Stile (`scheduling-theme-quill.css`, `somonto-stil.css`) im
   Kopf, Foto mit `fetchpriority="low"`. `lib/tymeslot_web/components/layouts.ex`, `…/quill/…/schedule_component.ex`
+- Nextcloud Talk (Niklas 02.12.2026): Gesprächsraum jeder Buchung ohne Lobby (auch beim Verschieben und bei übernommenen
+  Räumen), Gäste dürfen den Anruf starten (Rechte 246), Raumname „Ihr <Termintyp>“ ohne Namen und ohne „(intern)“,
+  Beschreibung „Ihr Termin mit Somonto.“ (Zeile „Reference:“ unverändert).
+  `lib/tymeslot/integrations/video/providers/nextcloud_talk/booking_conversation.ex`, `…/nextcloud_talk_provider.ex`
 - Fußzeile ohne Quelltext-Link (Niklas 28.11.2026: „ganz weglassen“); `…/shared/components/legal_links.ex` wie v1.41.0.
 - Tests: `test/tymeslot_web/live/themes/somonto_quill_details_test.exs`, JS-Tests in `assets/js/__tests__/`.
   Tests von Tymeslot, die den alten Quill-Ablauf (Fragen je Seite, Nachrichtenfeld, Schritt „Dauer“, Fuß) prüfen, stehen in `somonto/bekannte-abweichungen.txt` (283 am 28.11.2026, CalendarPubSubTest wackelt). „Somonto prüfen“ lässt

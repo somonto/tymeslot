@@ -129,7 +129,7 @@ defmodule Tymeslot.CalendarGrid.EventVideoRoomsTest do
   end
 
   describe "rescheduled/1" do
-    test "moves a one-off event's room and then its Talk lobby to the new start", %{
+    test "moves a one-off event's room and keeps its Talk lobby off", %{
       user: user,
       calendar: calendar
     } do
@@ -152,7 +152,7 @@ defmodule Tymeslot.CalendarGrid.EventVideoRoomsTest do
 
       expect(HTTPClientMock, :request, fn :put, url, body, _headers, _opts ->
         assert url == "https://#{host}#{@room_path}/move0001/webinar/lobby"
-        assert Jason.decode!(body) == %{"state" => 1, "timer" => DateTime.to_unix(new_start)}
+        assert Jason.decode!(body) == %{"state" => 0}
         {:ok, %Req.Response{status: 200, body: ocs(%{})}}
       end)
 

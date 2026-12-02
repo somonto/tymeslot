@@ -2,17 +2,17 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   @moduledoc """
   The Talk conversation a booking gets, and how it is found again.
 
-  Every booking gets a public conversation named after it, whose lobby holds
-  guests until the meeting's start.
+  Every booking gets a public conversation named after its meeting type, with
+  no lobby: a guest holding the link gets straight in (Somonto fork, decision
+  of 02.12.2026). The name is German, "Ihr <meeting type>", without the
+  attendee's name, see `room_name/1`.
 
   ## What a guest may do
 
-  The lobby settles when a guest gets in; the conversation's default
-  permissions settle what they may do once there. Talk's own defaults let any
-  attendee start a call, so without this a guest holding the link could open
-  one with the organiser absent, at any point until the conversation is
-  cleaned up. The creating call sets them instead, which it may from Talk
-  21.1, the same version this provider already needs for the lobby.
+  The conversation's default permissions settle what a guest may do once in.
+  The creating call sets them, which it may from Talk 21.1. In the Somonto
+  fork a guest may start the call, so a lead never waits for the organiser
+  to open it.
 
   ## One conversation per booking
 
@@ -37,8 +37,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   conversation the organiser merely takes part in never counts.
 
   An adopted conversation is brought up to date: a booking rescheduled while
-  it had no recorded room would otherwise keep the name and lobby time the
-  earlier attempt gave it.
+  it had no recorded room would otherwise keep the name the earlier attempt
+  gave it, and one made before the fork dropped the lobby would still hold
+  guests in it.
 
   The lookup lists conversations rather than asking for one by token, since
   only a lookup by token counts towards Nextcloud's brute-force throttling of
@@ -52,7 +53,6 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   use Gettext, backend: TymeslotWeb.Gettext
 
   alias Tymeslot.Emails.RecipientLocale
-  alias Tymeslot.Integrations.Video.LobbyOpening
   alias Tymeslot.Integrations.Video.Providers.LinkRoom
   alias Tymeslot.Integrations.Video.Providers.NextcloudTalk.Client
 
@@ -64,29 +64,31 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   # The participant type of the account that owns a conversation.
   @owner 1
 
-  # Lobby state 1 holds everyone but moderators until the timer passes.
-  @lobby_for_non_moderators 1
+  # Lobby state 0: no lobby, everyone gets straight in.
+  @no_lobby 0
 
-  # What a guest may do, as Talk's attendee permission bits: join a call (4),
-  # publish audio (16), video (32) and their screen (64), and post in the chat
-  # (128). Talk adds its own "custom" bit (1).
+  # What a guest may do, as Talk's attendee permission bits: start a call (2),
+  # join it (4), publish audio (16), video (32) and their screen (64), and post
+  # in the chat (128). Talk adds its own "custom" bit (1).
   #
-  # Two bits are deliberately left out. "Start call" (2) belongs to the
-  # organiser, who owns the conversation: a booking's call is theirs to open,
-  # and without this a guest could hold one in it long after the meeting.
-  # "Ignore lobby" (8) would let a guest in before the lobby lifts.
+  # Start call (2) is granted in the Somonto fork (02.12.2026): a lead joining
+  # before the organiser starts the call instead of waiting for them.
+  # "Ignore lobby" (8) stays out; with no lobby it would change nothing.
   #
   # Reactions (256) are left out too, though a guest arguably should have
   # them: the bit exists only from Nextcloud 34, and Talk refuses a value
   # above the maximum it knows, so sending it would break every server between
   # this provider's Talk 21.1 floor and that release. Before Nextcloud 34 the
   # chat bit carried reactions anyway.
-  @guest_permissions 4 + 16 + 32 + 64 + 128
+  @guest_permissions 2 + 4 + 16 + 32 + 64 + 128
 
   @max_room_name_length 255
 
   # Never translated: it is how an earlier attempt's conversation is found.
   @reference_label "Reference: "
+
+  # Fixed German, not gettext: every Somonto guest speaks German.
+  @description "Ihr Termin mit Somonto."
 
   @doc """
   Returns the booking's conversation as Talk describes it, and whether it was
@@ -134,22 +136,45 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   end
 
   @doc """
-  The lobby settings that hold guests until a meeting starting at
-  `start_time` opens, as Talk's lobby endpoint takes them. An all-day meeting
-  passes its first `Date` (see `Tymeslot.Integrations.Video.LobbyOpening`).
+  The lobby settings for a booking's conversation, as Talk's lobby endpoint
+  takes them: no lobby, whenever the meeting starts. A reschedule sends them
+  too, which also opens a conversation made while the lobby still held guests.
   """
-  @spec lobby(DateTime.t() | NaiveDateTime.t() | Date.t()) :: map()
-  def lobby(start_time), do: %{"state" => @lobby_for_non_moderators, "timer" => unix(start_time)}
+  @spec lobby(DateTime.t() | NaiveDateTime.t() | Date.t() | nil) :: map()
+  def lobby(_start_time), do: %{"state" => @no_lobby}
 
   @doc """
-  The conversation name for a booking titled `summary`, cut to Talk's limit,
-  or a generic one for a booking without a title.
+  The conversation name for a booking titled `summary`: "Ihr <meeting type>"
+  when the title has the form "<meeting type> with/mit <name>", with a
+  trailing " (intern)" dropped from the type. Any other title is kept as it
+  is, a missing one gets a generic name. Cut to Talk's limit.
   """
   @spec room_name(term()) :: String.t()
-  def room_name(summary) when is_binary(summary) and summary != "",
-    do: String.slice(summary, 0, @max_room_name_length)
+  def room_name(summary) when is_binary(summary) and summary != "" do
+    name =
+      case meeting_type(summary) do
+        nil -> summary
+        type -> "Ihr " <> type
+      end
+
+    String.slice(name, 0, @max_room_name_length)
+  end
 
   def room_name(_summary), do: dgettext("integrations_video", "Meeting")
+
+  # A booking title as `Tymeslot.Bookings.BookingTitle.render/2` builds it,
+  # "<meeting type> with <name>" or "<meeting type> mit <name>"; the greedy
+  # match cuts at the last separator. Regexes stay inline: OTP 28 cannot keep
+  # a compiled one in a module attribute.
+  defp meeting_type(summary) do
+    with [_title, type] <- Regex.run(~r/\A(.+) (?:with|mit) .+\z/su, summary),
+         type = type |> String.replace(~r/\s*\(intern\)\z/u, "") |> String.trim(),
+         true <- type != "" do
+      type
+    else
+      _ -> nil
+    end
+  end
 
   defp find(credentials, reference, wanted, config) do
     case Client.list_rooms(credentials) do
@@ -195,18 +220,13 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   # A listed room without a token is no room; the provider refuses it.
   defp adopt(_credentials, room, _wanted, _config), do: {:ok, room}
 
-  defp sync_lobby(credentials, room, %{"lobbyTimer" => timer} = wanted, config) do
-    if room["lobbyState"] == wanted["lobbyState"] and room["lobbyTimer"] == timer do
-      :ok
-    else
-      credentials
-      |> Client.set_lobby(room["token"], %{"state" => wanted["lobbyState"], "timer" => timer})
-      |> settled(:move_lobby, config)
-    end
-  end
+  defp sync_lobby(_credentials, %{"lobbyState" => @no_lobby}, _wanted, _config), do: :ok
 
-  # A booking without a start time leaves the lobby as it is.
-  defp sync_lobby(_credentials, _room, _wanted, _config), do: :ok
+  defp sync_lobby(credentials, room, _wanted, config) do
+    credentials
+    |> Client.set_lobby(room["token"], lobby(nil))
+    |> settled(:move_lobby, config)
+  end
 
   # A conversation this version created already carries them. One an older
   # Tymeslot made, back when the creating call said nothing about
@@ -269,22 +289,16 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     end)
   end
 
-  # Without a start time there is nothing for the lobby to wait for, so the
-  # conversation opens at once.
-  defp lobby_params(nil), do: %{}
-
-  defp lobby_params(start_time),
-    do: %{"lobbyState" => @lobby_for_non_moderators, "lobbyTimer" => unix(start_time)}
+  # No lobby, with or without a start time: guests get straight in.
+  defp lobby_params(_start_time), do: %{"lobbyState" => @no_lobby}
 
   defp description_params(nil), do: %{}
 
   defp description_params(reference) do
     %{
       "description" =>
-        dgettext("integrations_video", "Booked through Tymeslot.") <>
-          "\n\n" <> @reference_label <> reference
+        @description <> "\n\n" <> @reference_label <> reference
     }
   end
 
-  defp unix(start_time), do: start_time |> LobbyOpening.opens_at() |> DateTime.to_unix()
 end

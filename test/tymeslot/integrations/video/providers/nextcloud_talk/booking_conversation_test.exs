@@ -33,7 +33,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   # which is the reference its conversation carries.
   @meeting_id "0b7f2c9e-5d41-4c1a-9e3b-7a6f1d2c8e90"
   @reference "88348006c521d01e"
-  @description "Booked through Tymeslot.\n\nReference: " <> @reference
+  @description "Ihr Termin mit Somonto.\n\nReference: " <> @reference
 
   # As Talk lists the conversation an earlier attempt made for the booking:
   # public (type 3), owned by the integration's account (participant type 1).
@@ -42,9 +42,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     "type" => 3,
     "participantType" => 1,
     "name" => "Intro call",
-    "lobbyState" => 1,
-    "lobbyTimer" => 1_790_863_200,
-    "defaultPermissions" => 244,
+    "lobbyState" => 0,
+    "lobbyTimer" => 0,
+    "defaultPermissions" => 246,
     "description" => @description
   }
 
@@ -68,9 +68,8 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
         assert Jason.decode!(body) == %{
                  "roomType" => 3,
                  "roomName" => "Intro call",
-                 "permissions" => 244,
-                 "lobbyState" => 1,
-                 "lobbyTimer" => DateTime.to_unix(@start),
+                 "permissions" => 246,
+                 "lobbyState" => 0,
                  "description" => @description
                }
 
@@ -81,7 +80,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
                NextcloudTalkProvider.create_meeting_room(booking(@config))
     end
 
-    test "lets a guest join, speak and chat, but never start the call" do
+    test "lets a guest start and join the call, speak and chat" do
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         listed([])
       end)
@@ -89,15 +88,13 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
         permissions = Jason.decode!(body)["permissions"]
 
-        # Join a call, publish audio, video and screen, post in the chat.
-        for granted <- [4, 16, 32, 64, 128] do
+        # Start and join a call, publish audio, video and screen, post in the chat.
+        for granted <- [2, 4, 16, 32, 64, 128] do
           assert Bitwise.band(permissions, granted) == granted
         end
 
-        # Start a call, and ignore the lobby.
-        for withheld <- [2, 8] do
-          assert Bitwise.band(permissions, withheld) == 0
-        end
+        # Ignore the lobby: there is none to ignore.
+        assert Bitwise.band(permissions, 8) == 0
 
         created(%{"token" => "abc123xy"})
       end)
@@ -133,7 +130,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(booking(@config))
     end
 
-    test "writes the description in the organiser's language, keeping the reference untranslated" do
+    test "writes the description in fixed German whatever the organiser's language, keeping the reference" do
       organiser = insert(:user, locale: "de")
 
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
@@ -142,7 +139,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
 
       expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
         assert Jason.decode!(body)["description"] ==
-                 "Über Tymeslot gebucht.\n\nReference: " <> @reference
+                 "Ihr Termin mit Somonto.\n\nReference: " <> @reference
 
         created(%{"token" => "abc123xy"})
       end)
@@ -151,14 +148,15 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
     end
 
-    test "opens an all-day booking's lobby as its first day begins anywhere" do
+    test "gives an all-day booking's conversation no lobby either" do
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         listed([])
       end)
 
       expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
-        # 14 hours before midnight UTC on 1 October.
-        assert Jason.decode!(body)["lobbyTimer"] == DateTime.to_unix(~U[2026-09-30 10:00:00Z])
+        body = Jason.decode!(body)
+        assert body["lobbyState"] == 0
+        refute Map.has_key?(body, "lobbyTimer")
         created(%{"token" => "abc123xy"})
       end)
 
@@ -168,6 +166,26 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
           start_time: ~D[2026-10-01],
           end_time: ~D[2026-10-02]
         })
+
+      assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
+    end
+
+    test "names the conversation after the meeting type, in German, without the attendee" do
+      expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
+        listed([])
+      end)
+
+      expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
+        assert Jason.decode!(body)["roomName"] == "Ihr Erstgespräch"
+        created(%{"token" => "abc123xy"})
+      end)
+
+      config =
+        put_in(
+          booking(@config),
+          [:event_details, Access.key!(:summary)],
+          "Erstgespräch mit Lea Muster"
+        )
 
       assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
     end
@@ -262,7 +280,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
 
       expect(HTTPClientMock, :request, fn :put, url, body, _headers, _opts ->
         assert url == @room_api <> "/made1st9/permissions/default"
-        assert Jason.decode!(body) == %{"permissions" => 244}
+        assert Jason.decode!(body) == %{"permissions" => 246}
         {:ok, %Req.Response{status: 200, body: ocs(%{})}}
       end)
 
@@ -270,8 +288,13 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
                NextcloudTalkProvider.create_meeting_room(booking(@config))
     end
 
-    test "moves its lobby and renames it when the booking changed since the earlier attempt" do
-      stale = %{@made_earlier | "name" => "Old title", "lobbyTimer" => 1_700_000_000}
+    test "lifts its lobby and renames it when it was made with a lobby and an old title" do
+      stale = %{
+        @made_earlier
+        | "name" => "Old title",
+          "lobbyState" => 1,
+          "lobbyTimer" => 1_700_000_000
+      }
 
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         listed([stale])
@@ -279,7 +302,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
 
       expect(HTTPClientMock, :request, fn :put, url, body, _headers, _opts ->
         assert url == @room_api <> "/made1st9/webinar/lobby"
-        assert Jason.decode!(body) == %{"state" => 1, "timer" => DateTime.to_unix(@start)}
+        assert Jason.decode!(body) == %{"state" => 0}
         {:ok, %Req.Response{status: 200, body: ocs(%{})}}
       end)
 
@@ -294,7 +317,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     end
 
     test "keeps it when Talk refuses the update, which no retry would change" do
-      stale = %{@made_earlier | "name" => "Old title", "lobbyTimer" => 1_700_000_000}
+      stale = %{@made_earlier | "name" => "Old title", "lobbyState" => 1}
 
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         listed([stale])
@@ -309,7 +332,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     end
 
     test "fails, for the room job to retry, when the update never completes" do
-      stale = %{@made_earlier | "lobbyTimer" => 1_700_000_000}
+      stale = %{@made_earlier | "lobbyState" => 1}
       failure = %Req.TransportError{reason: :timeout}
 
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
@@ -321,6 +344,37 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       end)
 
       assert {:error, ^failure} = NextcloudTalkProvider.create_meeting_room(booking(@config))
+    end
+  end
+
+  describe "room_name/1" do
+    import BookingConversation, only: [room_name: 1]
+
+    test "names the room after the meeting type in German, without the attendee" do
+      assert room_name("Erstgespräch mit Lea Muster") == "Ihr Erstgespräch"
+      assert room_name("Beratungsgespräch mit Lea Muster") == "Ihr Beratungsgespräch"
+      assert room_name("Erstgespräch with Lea Muster") == "Ihr Erstgespräch"
+    end
+
+    test "drops the (intern) a private meeting type carries" do
+      assert room_name("Erstgespräch (intern) mit Lea Muster") == "Ihr Erstgespräch"
+      assert room_name("Beratungsgespräch (intern) with Lea") == "Ihr Beratungsgespräch"
+    end
+
+    test "keeps a title of another form as it is, cut to Talk's limit" do
+      assert room_name("Offsite") == "Offsite"
+      assert room_name("Intro call") == "Intro call"
+      assert room_name(String.duplicate("a", 300)) == String.duplicate("a", 255)
+    end
+
+    test "gives a booking without a title a generic name" do
+      assert room_name(nil) == "Meeting"
+      assert room_name("") == "Meeting"
+    end
+
+    test "cuts a long meeting type to Talk's limit" do
+      name = room_name(String.duplicate("b", 300) <> " mit Lea")
+      assert name == String.slice("Ihr " <> String.duplicate("b", 300), 0, 255)
     end
   end
 

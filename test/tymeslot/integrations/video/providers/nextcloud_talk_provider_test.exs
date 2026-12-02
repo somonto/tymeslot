@@ -19,7 +19,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
 
   # Answers as Nextcloud 34 with Talk 24 sends them. A lobby move or a rename
   # answers with the whole conversation; these are the fields that matter.
-  @room %{"token" => "abc123xy", "type" => 3, "name" => "Moved call", "lobbyState" => 1}
+  @room %{"token" => "abc123xy", "type" => 3, "name" => "Moved call", "lobbyState" => 0}
   @unauthorised ~s({"ocs":{"meta":{"status":"failure","statuscode":997,"message":"Unauthorised"},"data":[]}})
   @throttled ~s({"ocs":{"meta":{"status":"failure","statuscode":429,"message":"Reached maximum delay"},"data":[]}})
 
@@ -118,14 +118,13 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
   end
 
   describe "create_meeting_room/1" do
-    test "creates a public conversation named after the booking, its lobby lifting at the start" do
+    test "creates a public conversation named after the booking, without a lobby" do
       expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
         assert Jason.decode!(body) == %{
                  "roomType" => 3,
                  "roomName" => "Intro call",
-                 "permissions" => 244,
-                 "lobbyState" => 1,
-                 "lobbyTimer" => DateTime.to_unix(@start)
+                 "permissions" => 246,
+                 "lobbyState" => 0
                }
 
         created(%{"token" => "abc123xy"})
@@ -163,7 +162,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
 
     test "opens the conversation at once when the booking has no start time" do
       expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
-        refute Map.has_key?(Jason.decode!(body), "lobbyState")
+        body = Jason.decode!(body)
+        assert body["lobbyState"] == 0
+        refute Map.has_key?(body, "lobbyTimer")
         created(%{"token" => "abc123xy"})
       end)
 
@@ -380,10 +381,10 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
   end
 
   describe "update_meeting_room/2" do
-    test "moves the lobby to the new start, then renames the conversation" do
+    test "keeps the lobby off, then renames the conversation" do
       expect(HTTPClientMock, :request, fn :put, url, body, _headers, _opts ->
         assert url == @room_api <> "/abc123xy/webinar/lobby"
-        assert Jason.decode!(body) == %{"state" => 1, "timer" => DateTime.to_unix(@moved_start)}
+        assert Jason.decode!(body) == %{"state" => 0}
         {:ok, %Req.Response{status: 200, body: ocs(@room)}}
       end)
 
@@ -430,6 +431,25 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
 
       config =
         Map.merge(@config, %{meeting_start_time: @moved_start, meeting_topic: " Moved call "})
+
+      assert :ok = NextcloudTalkProvider.update_meeting_room("abc123xy", config)
+    end
+
+    test "renames a booking title to the same German room name creation gives" do
+      expect(HTTPClientMock, :request, fn :put, _url, _body, _headers, _opts ->
+        {:ok, %Req.Response{status: 200, body: ocs(@room)}}
+      end)
+
+      expect(HTTPClientMock, :request, fn :put, _url, body, _headers, _opts ->
+        assert Jason.decode!(body) == %{"roomName" => "Ihr Erstgespräch"}
+        {:ok, %Req.Response{status: 200, body: ocs(@room)}}
+      end)
+
+      config =
+        Map.merge(@config, %{
+          meeting_start_time: @moved_start,
+          meeting_topic: "Erstgespräch (intern) mit Lea Muster"
+        })
 
       assert :ok = NextcloudTalkProvider.update_meeting_room("abc123xy", config)
     end

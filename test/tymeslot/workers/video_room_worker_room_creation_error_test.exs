@@ -201,12 +201,12 @@ defmodule Tymeslot.Workers.VideoRoomWorkerRoomCreationErrorTest do
       "type" => 3,
       "participantType" => 1,
       "name" => "Stale name",
-      "defaultPermissions" => 244,
-      "description" => "Booked through Tymeslot.\n\nReference: " <> reference(booked)
+      "defaultPermissions" => 246,
+      "description" => "Ihr Termin mit Somonto.\n\nReference: " <> reference(booked)
     }
 
     answer(:get, server, 200, ocs([earlier_attempt]))
-    # Brought up to date: its lobby is moved and it is renamed.
+    # Brought up to date: its lobby is lifted and it is renamed.
     answer_url(:put, server <> @room_api <> "/kept12ab/webinar/lobby", 200, ocs(%{}))
     answer_url(:put, server <> @room_api <> "/kept12ab", 200, ocs([]))
 

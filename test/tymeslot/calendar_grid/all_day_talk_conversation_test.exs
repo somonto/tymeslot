@@ -1,8 +1,8 @@
 defmodule Tymeslot.CalendarGrid.AllDayTalkConversationTest do
   @moduledoc """
   An all-day event created on the calendar grid with Nextcloud Talk gets its
-  conversation, whose lobby opens as the event's first day begins anywhere:
-  the same moment the grid records for the room, from one shared rule.
+  conversation, without a lobby (Somonto fork). The grid still records the
+  moment the event's first day begins anywhere for the room.
 
   The calendar provider and the HTTP client (playing the Nextcloud server)
   are stubbed.
@@ -29,7 +29,7 @@ defmodule Tymeslot.CalendarGrid.AllDayTalkConversationTest do
   setup :set_mox_global
   setup :verify_on_exit!
 
-  test "creates the conversation for an all-day event, its lobby opening as the first day begins" do
+  test "creates the conversation for an all-day event, without a lobby" do
     user = insert(:user)
     calendar = insert(:calendar_integration, user: user, is_active: true)
 
@@ -83,8 +83,8 @@ defmodule Tymeslot.CalendarGrid.AllDayTalkConversationTest do
     # 14 hours before midnight UTC on 1 October, the earliest the day begins.
     opens_at = ~U[2026-09-30 10:00:00Z]
 
-    assert_received {:created, %{"roomName" => "Offsite", "lobbyState" => 1} = created}
-    assert created["lobbyTimer"] == DateTime.to_unix(opens_at)
+    assert_received {:created, %{"roomName" => "Offsite", "lobbyState" => 0} = created}
+    refute Map.has_key?(created, "lobbyTimer")
 
     assert %EventVideoRoomSchema{room_id: @token, lobby_opens_at: ^opens_at} =
              Repo.get_by!(EventVideoRoomSchema, room_id: @token)

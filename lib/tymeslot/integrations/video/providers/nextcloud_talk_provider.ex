@@ -5,17 +5,16 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProvider do
   Every booking gets its own public Talk conversation on the organiser's
   Nextcloud, created through the conversation API when the booking is
   confirmed. Guests join from its link without an account and type a display
-  name. The organiser owns the conversation, so they moderate and skip the
-  lobby, but only when signed in to Nextcloud in the browser they join from.
-  The lobby lifts itself at the meeting's start, so early guests wait.
+  name. The organiser owns the conversation and moderates it. In the Somonto
+  fork the conversation has no lobby, so a guest gets straight in.
 
-  A guest may join the call, speak, share video and their screen and post in
-  the chat, but only the organiser opens the call, which
+  A guest may start and join the call, speak, share video and their screen and
+  post in the chat, which
   `Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversation`
   describes.
 
   The conversation token is the room id, which rescheduling and cancelling
-  address: a reschedule moves the lobby timer and renames the conversation, a
+  address: a reschedule keeps the lobby off and renames the conversation, a
   cancellation deletes it, and a scheduled clean-up deletes it some days after
   the meeting has ended. A conversation already deleted on the server counts as
   deleted, and so does one its owner marked to be preserved. A refusal that would repeat on every attempt (a 400 or 403, a
@@ -270,8 +269,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProvider do
     end
   end
 
-  # The lobby timer is what guests depend on, so it moves first, and a failure
-  # to move it fails the sync.
+  # Keeps the lobby off, which also opens a conversation made while the lobby
+  # still held guests. Guests depend on it, so it runs first, and a failure
+  # fails the sync.
   defp move_lobby(room_id, %{meeting_start_time: %DateTime{} = start_time} = config) do
     config
     |> credentials()
@@ -299,8 +299,8 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProvider do
 
   defp rename(_room_id, _config), do: :ok
 
-  # By the time the rename runs, the lobby has already moved. A refused rename
-  # cannot be fixed by retrying, and failing the sync for it would move the
+  # By the time the rename runs, the lobby has already been set. A refused rename
+  # cannot be fixed by retrying, and failing the sync for it would set the
   # lobby again on every attempt, so it is logged and the sync succeeds. This
   # log names the integration, not the conversation token.
   defp tolerate_rename_refusal({:error, {:rejected, status, error}}, config) do

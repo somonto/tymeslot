@@ -120,7 +120,7 @@ defmodule TymeslotWeb.Dashboard.CalendarGrid.EventVideoRoomSyncTest do
     assert Repo.get(EventVideoRoomSchema, room.id)
   end
 
-  test "dragging a grid event moves its conversation's lobby to the new start", %{
+  test "dragging a grid event keeps its conversation's lobby off", %{
     user: user,
     event: event
   } do
@@ -142,7 +142,7 @@ defmodule TymeslotWeb.Dashboard.CalendarGrid.EventVideoRoomSyncTest do
 
     expect(HTTPClientMock, :request, fn :put, url, body, _headers, _opts ->
       assert url == "https://#{host}#{@rooms_path}/grid0001/webinar/lobby"
-      assert Jason.decode!(body) == %{"state" => 1, "timer" => DateTime.to_unix(new_start)}
+      assert Jason.decode!(body) == %{"state" => 0}
       {:ok, %Req.Response{status: 200, body: ocs(%{})}}
     end)
 

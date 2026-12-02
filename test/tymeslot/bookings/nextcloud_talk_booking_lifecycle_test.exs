@@ -82,8 +82,8 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
     assert_enqueued(worker: VideoRoomWorker, args: %{"meeting_id" => booked.id})
 
     # The booking: no earlier attempt left a conversation, so one call creates
-    # a public conversation named after it, with a lobby that lifts at the
-    # meeting's start and the booking's reference in its description.
+    # a public conversation named after its meeting type, without a lobby,
+    # and the booking's reference in its description.
     nextcloud_answers([{200, ocs([])}, {201, ocs(%{"token" => @token})}])
     assert %{success: 1, failure: 0} = drain_video_rooms()
 
@@ -92,11 +92,10 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
              {:post, server <> @room_path,
               %{
                 "roomType" => 3,
-                "roomName" => "Talk consultation with Ada Lovelace",
-                "permissions" => 244,
-                "lobbyState" => 1,
-                "lobbyTimer" => DateTime.to_unix(start_time),
-                "description" => "Booked through Tymeslot.\n\nReference: " <> reference(booked)
+                "roomName" => "Ihr Talk consultation",
+                "permissions" => 246,
+                "lobbyState" => 0,
+                "description" => "Ihr Termin mit Somonto.\n\nReference: " <> reference(booked)
               }}
            ]
 
@@ -128,16 +127,16 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
     assert requests() == []
     assert_enqueued(worker: VideoSyncWorker, args: sync_args(booked, "update"))
 
-    # The sync moves the lobby first, then renames with the name the
+    # The sync keeps the lobby off first, then renames with the name the
     # conversation was created with.
     nextcloud_answers([{200, ocs(%{})}, {200, ocs([])}])
     assert %{success: 1, failure: 0} = drain_video_rooms()
 
     assert requests() == [
              {:put, server <> @room_path <> "/" <> @token <> "/webinar/lobby",
-              %{"state" => 1, "timer" => DateTime.to_unix(new_start)}},
+              %{"state" => 0}},
              {:put, server <> @room_path <> "/" <> @token,
-              %{"roomName" => "Talk consultation with Ada Lovelace"}}
+              %{"roomName" => "Ihr Talk consultation"}}
            ]
 
     rescheduled = Repo.reload!(booked)
@@ -188,7 +187,7 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
              Repo.reload!(booked)
   end
 
-  test "a conversation adopted after a reschedule moves its lobby to the booking's new start",
+  test "a conversation adopted after a reschedule needs no change: no lobby, the same name",
        %{user: user} do
     server = server("late-answer-moved")
     integration = insert(:talk_video_integration, user: user, base_url: server)
@@ -205,19 +204,15 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
     refute_enqueued(worker: VideoSyncWorker)
     assert requests() == []
 
-    # The retry adopts the conversation, still waiting for the old start, and
-    # moves its lobby. Its name already matches the booking. The reschedule
+    # The retry adopts the conversation. It has no lobby to move and its name
+    # does not depend on the time, so nothing is changed. The reschedule
     # queued a room job of its own to announce the move once the link exists;
     # whichever of the two runs second finds the room attached and asks
     # Nextcloud nothing.
-    nextcloud_answers([{200, ocs([made])}, {200, ocs(%{})}])
+    nextcloud_answers([{200, ocs([made])}])
     assert %{success: 2, failure: 0} = drain_video_rooms(with_scheduled: true)
 
-    assert requests() == [
-             {:get, server <> @room_list, nil},
-             {:put, server <> @room_path <> "/" <> @token <> "/webinar/lobby",
-              %{"state" => 1, "timer" => DateTime.to_unix(new_start)}}
-           ]
+    assert requests() == [{:get, server <> @room_list, nil}]
 
     assert Repo.reload!(booked).video_room_id == @token
   end
@@ -280,7 +275,7 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
              Reschedule.execute(meeting.uid, reschedule_params(new_start), user.id)
 
     lobby_url = server <> @room_path <> "/" <> @token <> "/webinar/lobby"
-    lobby = %{"state" => 1, "timer" => DateTime.to_unix(new_start)}
+    lobby = %{"state" => 0}
 
     # Throttled: the job snoozes rather than failing or retrying at once.
     nextcloud_answers([{429, ""}])
@@ -299,7 +294,7 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
     assert requests() == [
              {:put, lobby_url, lobby},
              {:put, server <> @room_path <> "/" <> @token,
-              %{"roomName" => "Talk consultation with Ada Lovelace"}}
+              %{"roomName" => "Ihr Talk consultation"}}
            ]
   end
 
@@ -319,7 +314,7 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
 
     assert requests() == [
              {:put, server <> @room_path <> "/" <> @token <> "/webinar/lobby",
-              %{"state" => 1, "timer" => DateTime.to_unix(new_start)}}
+              %{"state" => 0}}
            ]
 
     assert Repo.reload!(meeting).video_room_id == @token
@@ -422,16 +417,16 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
     assert capabilities_url == server <> "/ocs/v2.php/cloud/capabilities"
     assert_enqueued(worker: VideoSyncWorker, args: sync_args(meeting, "update"))
 
-    # The queued update moves the lobby to the booking's current start and
+    # The queued update keeps the lobby off and
     # renames the conversation, signed in with the new app password.
     nextcloud_answers([{200, ocs(%{})}, {200, ocs([])}])
     assert %{success: 1, failure: 0, discard: 0} = drain_video_rooms()
 
     assert requests(@new_app_password) == [
              {:put, server <> @room_path <> "/" <> @token <> "/webinar/lobby",
-              %{"state" => 1, "timer" => DateTime.to_unix(newer_start)}},
+              %{"state" => 0}},
              {:put, server <> @room_path <> "/" <> @token,
-              %{"roomName" => "Talk consultation with Ada Lovelace"}}
+              %{"roomName" => "Ihr Talk consultation"}}
            ]
   end
 
@@ -532,7 +527,6 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
       "name" => created["roomName"],
       "defaultPermissions" => created["permissions"],
       "lobbyState" => created["lobbyState"],
-      "lobbyTimer" => created["lobbyTimer"],
       "description" => created["description"]
     }
   end
