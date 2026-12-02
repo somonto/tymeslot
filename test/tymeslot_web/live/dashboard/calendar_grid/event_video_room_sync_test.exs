@@ -277,7 +277,7 @@ defmodule TymeslotWeb.Dashboard.CalendarGrid.EventVideoRoomSyncTest do
           end_at: ~U[2026-10-05 10:00:00.000000Z]
         )
 
-      # A drag moves the conversation's lobby with the event.
+      # A drag keeps the conversation without a lobby (Somonto: guests get straight in).
       new_start = ~U[2026-10-06 14:00:00Z]
       new_end = ~U[2026-10-06 15:00:00Z]
       expect(Tymeslot.CalendarMock, :update_event, fn _uid, _event_data, _context -> :ok end)
@@ -286,9 +286,9 @@ defmodule TymeslotWeb.Dashboard.CalendarGrid.EventVideoRoomSyncTest do
                CalendarGrid.update_event(user.id, synced, %{start_at: new_start, end_at: new_end})
 
       assert %{success: 1, failure: 0} = Oban.drain_queue(queue: :video_rooms)
-      assert_received {:nextcloud, :put, lobby_url, %{"timer" => timer}}
+      assert_received {:nextcloud, :put, lobby_url, %{"state" => 0} = lobby}
       assert lobby_url == "https://#{host}#{@rooms_path}/goog0001/webinar/lobby"
-      assert timer == DateTime.to_unix(new_start)
+      refute Map.has_key?(lobby, "timer")
 
       # Deleting the event deletes the conversation.
       expect(Tymeslot.CalendarMock, :delete_event, fn _uid, _context, _opts -> :ok end)
