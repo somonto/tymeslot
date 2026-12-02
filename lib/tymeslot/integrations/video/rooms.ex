@@ -167,6 +167,8 @@ defmodule Tymeslot.Integrations.Video.Rooms do
 
   ## Optional opts
     - `:topic`, `:start_time`, `:end_time` — new meeting attributes
+    - `:company` — the booker's company (Somonto fork), for a provider that
+      names the room after it
   """
   @spec update_meeting_room(pos_integer() | nil, keyword()) :: :ok | {:error, any()}
   def update_meeting_room(user_id, opts) do
@@ -213,6 +215,7 @@ defmodule Tymeslot.Integrations.Video.Rooms do
     |> maybe_put(:meeting_topic, Keyword.get(opts, :topic))
     |> maybe_put(:meeting_start_time, Keyword.get(opts, :start_time))
     |> maybe_put(:meeting_end_time, Keyword.get(opts, :end_time))
+    |> maybe_put(:meeting_company, Keyword.get(opts, :company))
   end
 
   defp maybe_put(map, _key, nil), do: map

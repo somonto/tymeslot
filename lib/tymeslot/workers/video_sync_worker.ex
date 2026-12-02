@@ -472,14 +472,18 @@ defmodule Tymeslot.Workers.VideoSyncWorker do
     handle_result(result, action, target, executions)
   end
 
-  defp room_changes(%{kind: :meeting, record: meeting}),
-    do: [
+  defp room_changes(%{kind: :meeting, record: meeting}) do
+    details = EventDetails.from_meeting(meeting)
+
+    [
       # The name the room was created with, so a reschedule renames it to the
-      # same value creation would have used.
-      topic: EventDetails.from_meeting(meeting).summary,
+      # same value creation would have used, company included (Somonto fork).
+      topic: details.summary,
+      company: details.company,
       start_time: meeting.start_time,
       end_time: meeting.end_time
     ]
+  end
 
   # A grid event's room keeps its name: only its timing follows the event. For
   # Talk that is the lobby; a separate Teams event records the event's own

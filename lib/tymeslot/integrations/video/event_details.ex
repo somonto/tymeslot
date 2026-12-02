@@ -12,8 +12,13 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
   Attendees take the canonical `Tymeslot.Integrations.Calendar.Attendee`
   shape, with the email trimmed and downcased, whichever source they came
   from.
+
+  `company` is the booker's company (Somonto fork), the answer to the meeting
+  type's company question; only a booking has one. The Talk provider names a
+  booking's conversation after it.
   """
 
+  alias Tymeslot.CustomFields.CompanyAnswer
   alias Tymeslot.Integrations.Calendar.Attendee
   alias Tymeslot.Meetings.MeetingSchema
 
@@ -22,10 +27,16 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
           description: String.t() | nil,
           start_time: DateTime.t() | NaiveDateTime.t() | nil,
           end_time: DateTime.t() | NaiveDateTime.t() | nil,
-          attendees: [Attendee.t()]
+          attendees: [Attendee.t()],
+          company: String.t() | nil
         }
 
-  defstruct summary: nil, description: nil, start_time: nil, end_time: nil, attendees: []
+  defstruct summary: nil,
+            description: nil,
+            start_time: nil,
+            end_time: nil,
+            attendees: [],
+            company: nil
 
   @doc """
   Builds an `%EventDetails{}` from the LiveView `creating` assigns map used in
@@ -76,7 +87,8 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
       description: meeting.description || "",
       start_time: meeting.start_time,
       end_time: meeting.end_time,
-      attendees: meeting_attendees(meeting)
+      attendees: meeting_attendees(meeting),
+      company: meeting_company(meeting)
     }
   end
 
@@ -86,8 +98,8 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
 
   Creation attaches the event under `:event_details` (see
   `Tymeslot.Integrations.Video.Rooms.create_meeting_room/2`), while an update
-  hands its changes over as the flat `:meeting_topic`, `:meeting_start_time`
-  and `:meeting_end_time` keys. The event details win field by field, and a
+  hands its changes over as the flat `:meeting_topic`, `:meeting_start_time`,
+  `:meeting_end_time` and `:meeting_company` keys. The event details win field by field, and a
   field neither source carries stays `nil`: guessing a title or a time here
   would write an event the organiser never booked into their calendar.
   """
@@ -104,7 +116,8 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
       details
       | summary: details.summary || normalise_summary(Map.get(config, :meeting_topic)),
         start_time: details.start_time || config_time(config, :meeting_start_time),
-        end_time: details.end_time || config_time(config, :meeting_end_time)
+        end_time: details.end_time || config_time(config, :meeting_end_time),
+        company: details.company || CompanyAnswer.clean(Map.get(config, :meeting_company))
     }
   end
 
@@ -137,6 +150,13 @@ defmodule Tymeslot.Integrations.Video.EventDetails do
       "" -> nil
       trimmed -> trimmed
     end
+  end
+
+  # Somonto fork: a company recorded on the meeting itself wins, otherwise the
+  # answer to the company question the booker saw.
+  defp meeting_company(%MeetingSchema{} = meeting) do
+    CompanyAnswer.clean(meeting.attendee_company) ||
+      CompanyAnswer.from_answers(meeting.custom_fields_snapshot, meeting.custom_field_answers)
   end
 
   defp meeting_attendees(%MeetingSchema{attendee_email: email, attendee_name: name}),

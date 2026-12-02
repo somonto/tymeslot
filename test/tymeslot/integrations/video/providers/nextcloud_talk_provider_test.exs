@@ -454,6 +454,29 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProviderTest do
       assert :ok = NextcloudTalkProvider.update_meeting_room("abc123xy", config)
     end
 
+    test "keeps the booker's company in the name on a reschedule" do
+      expect(HTTPClientMock, :request, fn :put, _url, _body, _headers, _opts ->
+        {:ok, %Req.Response{status: 200, body: ocs(@room)}}
+      end)
+
+      expect(HTTPClientMock, :request, fn :put, _url, body, _headers, _opts ->
+        assert Jason.decode!(body) == %{
+                 "roomName" => "Ihr Erstgespräch – A&P Außenanlagengestaltung & BaumPflege"
+               }
+
+        {:ok, %Req.Response{status: 200, body: ocs(@room)}}
+      end)
+
+      config =
+        Map.merge(@config, %{
+          meeting_start_time: @moved_start,
+          meeting_topic: "Erstgespräch mit Lea Muster",
+          meeting_company: "A&P Außenanlagengestaltung & BaumPflege"
+        })
+
+      assert :ok = NextcloudTalkProvider.update_meeting_room("abc123xy", config)
+    end
+
     test "reports a conversation deleted on the server as not found" do
       expect(HTTPClientMock, :request, fn :put, _url, _body, _headers, _opts ->
         {:ok, %Req.Response{status: 404, body: failure(404, [])}}

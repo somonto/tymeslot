@@ -190,6 +190,30 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
     end
 
+    test "adds the booker's company after an en dash" do
+      expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
+        listed([])
+      end)
+
+      expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
+        assert Jason.decode!(body)["roomName"] ==
+                 "Ihr Erstgespräch – A&P Außenanlagengestaltung & BaumPflege"
+
+        created(%{"token" => "abc123xy"})
+      end)
+
+      config =
+        update_in(booking(@config), [:event_details], fn details ->
+          %{
+            details
+            | summary: "Erstgespräch mit Lea Muster",
+              company: "A&P Außenanlagengestaltung & BaumPflege"
+          }
+        end)
+
+      assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
+    end
+
     test "creates nothing while the lookup is throttled" do
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         {:ok, %Req.Response{status: 429, body: @throttled}}
@@ -347,8 +371,8 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     end
   end
 
-  describe "room_name/1" do
-    import BookingConversation, only: [room_name: 1]
+  describe "room_name/2" do
+    import BookingConversation, only: [room_name: 1, room_name: 2]
 
     test "names the room after the meeting type in German, without the attendee" do
       assert room_name("Erstgespräch mit Lea Muster") == "Ihr Erstgespräch"
@@ -375,6 +399,34 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
     test "cuts a long meeting type to Talk's limit" do
       name = room_name(String.duplicate("b", 300) <> " mit Lea")
       assert name == String.slice("Ihr " <> String.duplicate("b", 300), 0, 255)
+    end
+
+    test "adds the booker's company after an en dash, trimmed and with single spaces" do
+      assert room_name("Erstgespräch mit Lea Muster", "A&P Außenanlagengestaltung & BaumPflege") ==
+               "Ihr Erstgespräch – A&P Außenanlagengestaltung & BaumPflege"
+
+      assert room_name("Erstgespräch (intern) mit Lea", "  A&P \n  BaumPflege ") ==
+               "Ihr Erstgespräch – A&P BaumPflege"
+    end
+
+    test "keeps the name without a dash when there is no company" do
+      assert room_name("Erstgespräch mit Lea Muster", nil) == "Ihr Erstgespräch"
+      assert room_name("Erstgespräch mit Lea Muster", "") == "Ihr Erstgespräch"
+      assert room_name("Erstgespräch mit Lea Muster", "  \t ") == "Ihr Erstgespräch"
+    end
+
+    test "cuts a long company to Talk's limit, never the meeting type" do
+      name = room_name("Erstgespräch mit Lea", String.duplicate("c", 300))
+
+      assert String.length(name) == 255
+      assert name == "Ihr Erstgespräch – " <> String.duplicate("c", 255 - 19)
+    end
+
+    test "drops the company when the meeting type already fills the name" do
+      type = String.duplicate("b", 300)
+      assert room_name(type <> " mit Lea", "A&P") == String.slice("Ihr " <> type, 0, 255)
+      assert room_name(String.duplicate("b", 250) <> " mit Lea", "A&P") ==
+               "Ihr " <> String.duplicate("b", 250)
     end
   end
 

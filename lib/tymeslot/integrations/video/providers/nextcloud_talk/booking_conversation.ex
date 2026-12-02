@@ -5,7 +5,8 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   Every booking gets a public conversation named after its meeting type, with
   no lobby: a guest holding the link gets straight in (Somonto fork, decision
   of 02.12.2026). The name is German, "Ihr <meeting type>", without the
-  attendee's name, see `room_name/1`.
+  attendee's name but with their company when they gave one, see
+  `room_name/2`.
 
   ## What a guest may do
 
@@ -52,6 +53,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
 
   use Gettext, backend: TymeslotWeb.Gettext
 
+  alias Tymeslot.CustomFields.CompanyAnswer
   alias Tymeslot.Emails.RecipientLocale
   alias Tymeslot.Integrations.Video.Providers.LinkRoom
   alias Tymeslot.Integrations.Video.Providers.NextcloudTalk.Client
@@ -83,6 +85,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   @guest_permissions 2 + 4 + 16 + 32 + 64 + 128
 
   @max_room_name_length 255
+
+  # An en dash between spaces, as Austrian typography sets it.
+  @company_separator " \u2013 "
 
   # Never translated: it is how an earlier attempt's conversation is found.
   @reference_label "Reference: "
@@ -147,20 +152,39 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   The conversation name for a booking titled `summary`: "Ihr <meeting type>"
   when the title has the form "<meeting type> with/mit <name>", with a
   trailing " (intern)" dropped from the type. Any other title is kept as it
-  is, a missing one gets a generic name. Cut to Talk's limit.
+  is, a missing one gets a generic name.
+
+  The booker's `company`, when given, follows after an en dash:
+  "Ihr Erstgespräch – A&P Außenanlagengestaltung". The name is cut to Talk's
+  limit, by cutting the company: the part before the dash stays whole.
   """
-  @spec room_name(term()) :: String.t()
-  def room_name(summary) when is_binary(summary) and summary != "" do
+  @spec room_name(term(), term()) :: String.t()
+  def room_name(summary, company \\ nil)
+
+  def room_name(summary, company) when is_binary(summary) and summary != "" do
     name =
       case meeting_type(summary) do
         nil -> summary
         type -> "Ihr " <> type
       end
 
-    String.slice(name, 0, @max_room_name_length)
+    name
+    |> String.slice(0, @max_room_name_length)
+    |> with_company(CompanyAnswer.clean(company))
   end
 
-  def room_name(_summary), do: dgettext("integrations_video", "Meeting")
+  def room_name(_summary, _company), do: dgettext("integrations_video", "Meeting")
+
+  defp with_company(name, nil), do: name
+
+  defp with_company(name, company) do
+    room = @max_room_name_length - String.length(name) - String.length(@company_separator)
+
+    case company |> String.slice(0, max(room, 0)) |> String.trim_trailing() do
+      "" -> name
+      company -> name <> @company_separator <> company
+    end
+  end
 
   # A booking title as `Tymeslot.Bookings.BookingTitle.render/2` builds it,
   # "<meeting type> with <name>" or "<meeting type> mit <name>"; the greedy
@@ -281,7 +305,7 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
 
       %{
         "roomType" => @public_conversation,
-        "roomName" => room_name(Map.get(details, :summary)),
+        "roomName" => room_name(Map.get(details, :summary), Map.get(details, :company)),
         "permissions" => @guest_permissions
       }
       |> Map.merge(lobby_params(Map.get(details, :start_time)))

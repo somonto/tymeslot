@@ -250,6 +250,33 @@ defmodule Tymeslot.Integrations.Video.EventDetailsTest do
                Attendee.new(email: "alice@example.com", display_name: "Alice")
              ]
     end
+
+    test "carries the answer to the company question as the company" do
+      snapshot = [
+        %{"id" => "q-role", "type" => "short_text", "label" => "Rolle"},
+        %{"id" => "q-company", "type" => "short_text", "label" => "Firmenname *"}
+      ]
+
+      meeting =
+        build(:meeting,
+          custom_fields_snapshot: snapshot,
+          custom_field_answers: %{"q-role" => "Inhaber", "q-company" => "  A&P \n BaumPflege "}
+        )
+
+      assert EventDetails.from_meeting(meeting).company == "A&P BaumPflege"
+    end
+
+    test "has no company without a company question or an answer to it" do
+      assert EventDetails.from_meeting(build(:meeting)).company == nil
+
+      meeting =
+        build(:meeting,
+          custom_fields_snapshot: [%{"id" => "q1", "type" => "short_text", "label" => "Firma"}],
+          custom_field_answers: %{"q1" => "   "}
+        )
+
+      assert EventDetails.from_meeting(meeting).company == nil
+    end
   end
 
   describe "from_provider_config/1" do

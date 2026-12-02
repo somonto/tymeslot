@@ -291,7 +291,10 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalkProvider do
       title ->
         config
         |> credentials()
-        |> Client.rename_room(room_id, BookingConversation.room_name(title))
+        |> Client.rename_room(
+          room_id,
+          BookingConversation.room_name(title, Map.get(config, :meeting_company))
+        )
         |> tolerate_rename_refusal(config)
         |> lifecycle_result(config)
     end

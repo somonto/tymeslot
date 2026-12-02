@@ -187,6 +187,52 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
              Repo.reload!(booked)
   end
 
+  # Somonto fork: the answer to the company question follows the meeting type
+  # in the conversation's name, at creation and again on a reschedule.
+  test "names the conversation after the booker's company too, and keeps it on a reschedule",
+       %{user: user} do
+    server = server("company")
+    integration = insert(:talk_video_integration, user: user, base_url: server)
+    meeting_type = insert_meeting_type(user, integration, "Talk consultation")
+    start_time = booking_start(3)
+
+    params =
+      update_in(booking_params(user, meeting_type, start_time), [:meeting_params], fn meeting ->
+        Map.merge(meeting, %{
+          custom_fields_snapshot: [
+            %{"id" => "q-company", "type" => "short_text", "label" => "Firmenname", "required" => false}
+          ],
+          custom_field_answers: %{"q-company" => " A&P Außenanlagengestaltung  & BaumPflege "}
+        })
+      end)
+
+    assert {:ok, %MeetingSchema{} = booked} =
+             Orchestrator.submit_booking(params, organizer_user_id: user.id)
+
+    room_name = "Ihr Talk consultation – A&P Außenanlagengestaltung & BaumPflege"
+
+    nextcloud_answers([{200, ocs([])}, {201, ocs(%{"token" => @token})}])
+    assert %{success: 1, failure: 0} = drain_video_rooms()
+
+    assert [{:get, _list_url, nil}, {:post, create_url, %{"roomName" => ^room_name}}] =
+             requests()
+
+    assert create_url == server <> @room_path
+
+    new_start = DateTime.add(start_time, 2, :day)
+
+    assert {:ok, _rescheduled} =
+             Reschedule.execute(booked.uid, reschedule_params(new_start), user.id)
+
+    nextcloud_answers([{200, ocs(%{})}, {200, ocs([])}])
+    assert %{success: 1, failure: 0} = drain_video_rooms()
+
+    assert requests() == [
+             {:put, server <> @room_path <> "/" <> @token <> "/webinar/lobby", %{"state" => 0}},
+             {:put, server <> @room_path <> "/" <> @token, %{"roomName" => room_name}}
+           ]
+  end
+
   test "a conversation adopted after a reschedule needs no change: no lobby, the same name",
        %{user: user} do
     server = server("late-answer-moved")

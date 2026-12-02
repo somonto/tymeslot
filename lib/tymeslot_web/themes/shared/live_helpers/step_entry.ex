@@ -24,6 +24,7 @@ defmodule TymeslotWeb.Themes.Shared.LiveHelpers.StepEntry do
   alias Tymeslot.BookingPages.BookingPageSchema
   alias Tymeslot.Bookings.SubmissionToken
   alias Tymeslot.CustomFields
+  alias Tymeslot.CustomFields.CompanyAnswer
   alias Tymeslot.Meetings.SeatBroadcast
   alias Tymeslot.MeetingTypes
   alias Tymeslot.MeetingTypes.FixedDates
@@ -344,7 +345,10 @@ defmodule TymeslotWeb.Themes.Shared.LiveHelpers.StepEntry do
     prefill = socket.assigns[:attendee_prefill] || %{}
 
     seeds =
-      [{prefill["company"], &company_question?/1}, {prefill["phone"], &phone_question?/1}]
+      [
+        {prefill["company"], &CompanyAnswer.company_question?/1},
+        {prefill["phone"], &phone_question?/1}
+      ]
       |> Enum.flat_map(fn
         {value, match?} when is_binary(value) ->
           case Enum.find(engine.definitions, match?) do
@@ -374,13 +378,6 @@ defmodule TymeslotWeb.Themes.Shared.LiveHelpers.StepEntry do
       |> String.replace(~r/[\s*:]+$/u, "")
 
   defp question_label(_definition), do: ""
-
-  defp company_question?(%{"type" => type} = definition) when type in ["short_text"] do
-    label = question_label(definition)
-    Regex.match?(~r/^firm(a|en)/u, label) or Regex.match?(~r/^(name des )?unternehmens?$/u, label)
-  end
-
-  defp company_question?(_definition), do: false
 
   defp phone_question?(%{"type" => "phone"}), do: true
 
