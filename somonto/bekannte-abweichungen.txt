@@ -277,5 +277,23 @@ TymeslotWeb.Themes.Quill.ScheduleSlotsTest :: a meeting type with no interval of
 TymeslotWeb.Themes.Quill.ScheduleSlotsTest :: a meeting type with no interval of its own keeps the shared heading and status
 TymeslotWeb.Themes.ScheduleHeaderWrapTest :: Quill renders the heading and the time zone trigger as separate items of the header row
 TymeslotWeb.ZeroLengthFeedEventJourneyTest :: the slot running across the entry is offered and can be booked
-TymeslotWeb.Live.Scheduling.CalendarPubSubTest :: calendar event PubSub ignores calendar events for other users
 TymeslotWeb.Live.Scheduling.CustomFieldsBookingFlowTest :: Quill: direct visit to the thank-you page schedule another starts again on the overview
+# Somonto 03.12.2026 (1.41.0-somonto.11): Woche beginnt am heutigen Tag statt am Montag/Sonntag; diese Tests prüfen den Kalenderwochenbeginn.
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_selection/1 drops a day before today and opens on today
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_selection/1 drops a day past the booking window and opens on today
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_selection/1 keeps the last day of the booking window
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_selection/1 opens on a chosen day in a later month, week included
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_selection/1 with no day chosen, opens on today like anchor_on_today/1
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_today/1 opens on the visitor's date when it is still yesterday there
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: anchor_on_today/1 opens on the week that starts on the visitor's week start
+TymeslotWeb.Live.Scheduling.CalendarHelpersTest :: land_on/2 moves the month and week onto the day and leaves the calendar untouched
+TymeslotWeb.Live.Scheduling.LinkedDateTest :: folio fetches the linked month's availability once connected
+TymeslotWeb.Live.Scheduling.LinkedDateTest :: paper fetches the linked month's availability once connected
+TymeslotWeb.Live.Scheduling.LinkedDateTest :: quill fetches the linked month's availability once connected
+TymeslotWeb.Live.Scheduling.LinkedDateTest :: rhythm fetches the linked month's availability once connected
+TymeslotWeb.Live.Scheduling.NextAvailableTimezoneTest :: follow_timezone_change/1 re-arms on the new zone's week as the visitor's week start has it
+TymeslotWeb.Live.Scheduling.VisitorTodayTest :: the connected page opens on today in the timezone the browser reports
+TymeslotWeb.Live.Scheduling.WeekSlotsFlowTest :: loading the week the grid waits for its week, then shows the host's times on it
+TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a French visitor's week starts on Monday
+TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a US visitor's week starts on Sunday
+TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a bare English header falls back to the organiser's Sunday
