@@ -265,7 +265,8 @@ defmodule TymeslotWeb.Live.Themes.SomontoQuillDetailsTest do
 
       assert has_element?(
                view,
-               "[data-testid='confirmation-back'][data-somonto-zurueck='zurueck'][href='https://somonto.com/']"
+               "[data-testid='confirmation-back'][data-somonto-zurueck='zurueck'][href='https://somonto.com/']",
+               "Fertig"
              )
 
       meeting =

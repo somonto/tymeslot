@@ -37,9 +37,9 @@ Tymeslot-Version.
   `lib/tymeslot/integrations/video/providers/nextcloud_talk/booking_conversation.ex`, `…/nextcloud_talk_provider.ex`,
   `lib/tymeslot/integrations/video/event_details.ex`, `lib/tymeslot/workers/video_sync_worker.ex`
 - Bestätigung (Niklas 03.12.2026): Haken, „Termin gebucht“, wohin die Einladung ging, Terminkarte (Termintyp, Datum, Uhrzeit),
-  „Zurück“ und „Zum Kalender hinzufügen“ nebeneinander wie in der Übersicht; kein „Weiteren Termin buchen“. „Zurück“ führt dorthin,
+  „Fertig“ und „Zum Kalender hinzufügen“ nebeneinander wie in der Übersicht; kein „Weiteren Termin buchen“. „Fertig“ führt dorthin,
   wo die Buchung herkam: Anker `zurueck=<URL>` (nur https auf somonto.com und Subdomains, im sessionStorage des Tabs gemerkt) oder
-  `zurueck=schliessen`; Seite „…-intern“ heißt der Knopf „Schließen“ und schließt das Fenster (sonst Hinweis); eingebettet ohne Anker
+  `zurueck=schliessen`; auf einer Seite „…-intern“ schließt er das Fenster (sonst Hinweis); eingebettet ohne Anker
   die Startseite der einbettenden Seite im ganzen Fenster; sonst `https://somonto.com/`.
   `…/quill/scheduling/components/confirmation_component.ex`, `assets/js/somonto_zurueck.js`. Keine neuen Tailwind-Klassen im Fork
   (sonst neuer Hash der Quill-Datei und die Stil-Einbindung greift nicht), der Stil steht in `somonto-stil.css` (betrieb).

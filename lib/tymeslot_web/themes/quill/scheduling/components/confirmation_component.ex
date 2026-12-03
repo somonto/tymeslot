@@ -4,11 +4,12 @@ defmodule TymeslotWeb.Themes.Quill.Scheduling.Components.ConfirmationComponent d
   Features glassmorphism design with elegant transparency effects.
 
   Somonto fork (Niklas 03.12.2026): a tick, "Meeting booked", where the
-  invitation went, the meeting type with date and time, then Back and "Add to
+  invitation went, the meeting type with date and time, then "Fertig" and "Add to
   calendar" side by side as on the summary page, and how to reschedule. No
-  "Schedule another meeting". Back leaves the way the booking came in
+  "Schedule another meeting". "Fertig" (Niklas 03.12.2026, not "Back": the
+  booking is done) leaves the way the booking came in
   (`assets/js/somonto_zurueck.js`); on an internal page ("…-intern", opened by
-  the CRM in a window of its own) it reads "Schließen" and closes the window.
+  the CRM in a window of its own) it closes the window.
   """
   use TymeslotWeb, :live_component
   use Gettext, backend: TymeslotWeb.Gettext
@@ -133,8 +134,8 @@ defmodule TymeslotWeb.Themes.Quill.Scheduling.Components.ConfirmationComponent d
                     </div>
                   </div>
 
-                  <%!-- Somonto fork (Niklas 03.12.2026): no "Schedule another
-                  meeting"; Back leaves the way the booking came in
+                <%!-- Somonto fork (Niklas 03.12.2026): no "Schedule another
+                  meeting"; "Fertig" leaves the way the booking came in
                   (assets/js/somonto_zurueck.js), on an internal page it closes
                   the window the CRM opened. --%>
                   <div class="booking-actions confirmation-actions">
@@ -146,8 +147,7 @@ defmodule TymeslotWeb.Themes.Quill.Scheduling.Components.ConfirmationComponent d
                       data-intent="back"
                       data-somonto-zurueck={@zurueck_modus}
                     >
-                      <.icon :if={@zurueck_modus == "zurueck"} name="hero-arrow-left" class="inline-icon" />
-                      {if @zurueck_modus == "schliessen", do: "Schließen", else: dgettext("booking", "Back")}
+                      Fertig
                     </.action_link>
                     <a
                       :if={PathHandlers.calendar_ics_path(assigns)}

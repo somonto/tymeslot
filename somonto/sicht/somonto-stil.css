@@ -882,7 +882,7 @@ html.quill-theme .booker-page,
 html.quill-theme .footer-gradient { background: #ffffff !important; background-image: none !important; }
 
 /* Bestätigung neu (Tymeslot 1.41.0-somonto.10, Niklas 03.12.2026): wie die Übersicht. Terminkarte (Terminart, Datum, Uhrzeit), darunter
-   „Zurück“ links und „Zum Kalender hinzufügen“ rechts; kein „Weiteren Termin buchen“. Am Handy untereinander, der Hauptknopf oben. */
+   „Fertig“ links und „Zum Kalender hinzufügen“ rechts; kein „Weiteren Termin buchen“. Am Handy untereinander, der Hauptknopf oben. */
 html.quill-theme .confirmation-meeting { margin-top: 20px; }
 html.quill-theme .confirmation-meeting .booking-details-grid { margin-top: 12px; }
 html.quill-theme .confirmation-actions { margin-top: 20px !important; gap: 12px; }
