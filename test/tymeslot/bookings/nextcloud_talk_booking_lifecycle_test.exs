@@ -95,7 +95,7 @@ defmodule Tymeslot.Bookings.NextcloudTalkBookingLifecycleTest do
                 "roomName" => "Ihr Talk consultation",
                 "permissions" => 246,
                 "lobbyState" => 0,
-                "description" => "Ihr Termin mit Somonto.\n\nReference: " <> reference(booked)
+                "description" => "Ihr Talk consultation mit Somonto.\n\nReference: " <> reference(booked)
               }}
            ]
 

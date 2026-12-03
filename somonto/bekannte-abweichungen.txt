@@ -176,9 +176,6 @@ TymeslotWeb.Live.Scheduling.SlotTimeLocaleTest :: Quill, visitor reading English
 TymeslotWeb.Live.Scheduling.SlotTimeLocaleTest :: Quill, visitor reading German the confirmation shows the booked time on a 24-hour clock
 TymeslotWeb.Live.Scheduling.StepIndicatorNavigationTest :: Quill through the overview, step 1 is offered and moves back to it
 TymeslotWeb.Live.Scheduling.StripeConnectOnboardingJourneyTest :: a host who finishes Connect onboarding can sell their paid meeting type
-TymeslotWeb.Live.Scheduling.TimezoneChangeAvailabilityTest :: Folio: the bookable days follow the new timezone
-TymeslotWeb.Live.Scheduling.TimezoneChangeAvailabilityTest :: Paper: the bookable days follow the new timezone
-TymeslotWeb.Live.Scheduling.TimezoneChangeAvailabilityTest :: Quill: the bookable days follow the new timezone
 TymeslotWeb.Live.Scheduling.VenueChoiceFlowTest :: Quill: an in-person location offering two saved locations asks which location, each with its address, the first preselected
 TymeslotWeb.Live.Scheduling.VenueChoiceFlowTest :: Quill: an in-person location offering two saved locations books the location the booker picked and confirms it
 TymeslotWeb.Live.Scheduling.VenueChoiceFlowTest :: Quill: an in-person location offering two saved locations confirms where the meeting was booked when the pick is deleted meanwhile
@@ -281,3 +278,4 @@ TymeslotWeb.Themes.Quill.ScheduleSlotsTest :: a meeting type with no interval of
 TymeslotWeb.Themes.ScheduleHeaderWrapTest :: Quill renders the heading and the time zone trigger as separate items of the header row
 TymeslotWeb.ZeroLengthFeedEventJourneyTest :: the slot running across the entry is offered and can be booked
 TymeslotWeb.Live.Scheduling.CalendarPubSubTest :: calendar event PubSub ignores calendar events for other users
+TymeslotWeb.Live.Scheduling.CustomFieldsBookingFlowTest :: Quill: direct visit to the thank-you page schedule another starts again on the overview
