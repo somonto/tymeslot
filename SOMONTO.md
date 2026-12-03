@@ -32,10 +32,17 @@ Tymeslot-Version.
 - Nextcloud Talk (Niklas 02.12.2026): Gesprächsraum jeder Buchung ohne Lobby (auch beim Verschieben und bei übernommenen
   Räumen), Gäste dürfen den Anruf starten (Rechte 246), Raumname „Ihr <Termintyp>“ ohne Namen und ohne „(intern)“,
   mit Antwort auf die Firmenfrage „Ihr <Termintyp> – <Firma>“ (Firma gekürzt auf 255 Zeichen gesamt, auch beim
-  Verschieben; `EventDetails.company`, `Tymeslot.CustomFields.CompanyAnswer`), Beschreibung „Ihr Termin mit Somonto.“
-  (Zeile „Reference:“ unverändert).
+  Verschieben; `EventDetails.company`, `Tymeslot.CustomFields.CompanyAnswer`), Beschreibung „Ihr <Termintyp> mit Somonto.“
+  (Niklas 03.12.2026; ohne erkennbaren Termintyp „Ihr Termin mit Somonto.“, Zeile „Reference:“ unverändert).
   `lib/tymeslot/integrations/video/providers/nextcloud_talk/booking_conversation.ex`, `…/nextcloud_talk_provider.ex`,
   `lib/tymeslot/integrations/video/event_details.ex`, `lib/tymeslot/workers/video_sync_worker.ex`
+- Bestätigung (Niklas 03.12.2026): Haken, „Termin gebucht“, wohin die Einladung ging, Terminkarte (Termintyp, Datum, Uhrzeit),
+  „Zurück“ und „Zum Kalender hinzufügen“ nebeneinander wie in der Übersicht; kein „Weiteren Termin buchen“. „Zurück“ führt dorthin,
+  wo die Buchung herkam: Anker `zurueck=<URL>` (nur https auf somonto.com und Subdomains, im sessionStorage des Tabs gemerkt) oder
+  `zurueck=schliessen`; Seite „…-intern“ heißt der Knopf „Schließen“ und schließt das Fenster (sonst Hinweis); eingebettet ohne Anker
+  die Startseite der einbettenden Seite im ganzen Fenster; sonst `https://somonto.com/`.
+  `…/quill/scheduling/components/confirmation_component.ex`, `assets/js/somonto_zurueck.js`. Keine neuen Tailwind-Klassen im Fork
+  (sonst neuer Hash der Quill-Datei und die Stil-Einbindung greift nicht), der Stil steht in `somonto-stil.css` (betrieb).
 - Fußzeile ohne Quelltext-Link (Niklas 28.11.2026: „ganz weglassen“); `…/shared/components/legal_links.ex` wie v1.41.0.
 - Tests: `test/tymeslot_web/live/themes/somonto_quill_details_test.exs`, JS-Tests in `assets/js/__tests__/`.
   Tests von Tymeslot, die den alten Quill-Ablauf (Fragen je Seite, Nachrichtenfeld, Schritt „Dauer“, Fuß) prüfen, stehen in `somonto/bekannte-abweichungen.txt` (283 am 28.11.2026, CalendarPubSubTest wackelt). „Somonto prüfen“ lässt

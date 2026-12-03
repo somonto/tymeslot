@@ -827,6 +827,7 @@ html.quill-theme .legal-links {
   font-size: 0.75rem !important;
 }
 html.quill-theme .legal-links__link,
+html.quill-theme .legal-links__link--source { color: var(--somonto-blass) !important; text-decoration: none !important; }
 html.quill-theme .legal-links__link:hover { text-decoration: underline !important; text-underline-offset: 2px; }
 html.quill-theme .legal-links__link:focus:not(:focus-visible) { outline: none !important; }
 html.quill-theme .legal-links__link:focus-visible { outline: 1px solid var(--somonto-akzent) !important; outline-offset: 2px; border-radius: 2px !important; }
@@ -872,4 +873,22 @@ html.quill-theme .calendar-download-button { white-space: nowrap; justify-conten
   max-width: 100%;
   overflow-wrap: anywhere;
   hyphens: none;
+}
+
+/* Hintergrund immer weiß (Niklas 03.12.2026), unabhängig von der Hintergrund-Einstellung in Tymeslot; eingebettet bleibt er durchsichtig
+   über der weißen Website. */
+html.quill-theme:not([data-embed-layout]) .main-gradient,
+html.quill-theme:not([data-embed-layout]) .booker-page { background: #ffffff !important; background-image: none !important; }
+
+/* Bestätigung neu (Tymeslot 1.41.0-somonto.10, Niklas 03.12.2026): wie die Übersicht. Terminkarte (Terminart, Datum, Uhrzeit), darunter
+   „Zurück“ links und „Zum Kalender hinzufügen“ rechts; kein „Weiteren Termin buchen“. Am Handy untereinander, der Hauptknopf oben. */
+html.quill-theme .confirmation-meeting { margin-top: 20px; }
+html.quill-theme .confirmation-meeting .booking-details-grid { margin-top: 12px; }
+html.quill-theme .confirmation-actions { margin-top: 20px !important; gap: 12px; }
+html.quill-theme .confirmation-actions .action-button { min-height: 48px; text-decoration: none !important; }
+html.quill-theme .confirmation-actions .calendar-download-icon { width: 18px; height: 18px; flex: none; }
+html.quill-theme .confirmation-close-hint { color: var(--somonto-gedaempft) !important; }
+@media (max-width: 559px) {
+  html.quill-theme .booking-actions.confirmation-actions { flex-direction: column-reverse; }
+  html.quill-theme .booking-actions.confirmation-actions > * { flex: 1 1 auto !important; width: 100%; min-height: 50px; }
 }

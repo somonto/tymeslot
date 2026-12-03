@@ -214,6 +214,46 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
       assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
     end
 
+    test "names the meeting type in the description: Erstgespräch and Beratungsgespräch" do
+      for {type, company, name} <- [
+            {"Erstgespräch", "Tischlerei Holz", "Ihr Erstgespräch – Tischlerei Holz"},
+            {"Beratungsgespräch (intern)", "Tischlerei Holz",
+             "Ihr Beratungsgespräch – Tischlerei Holz"},
+            {"Beratungsgespräch", nil, "Ihr Beratungsgespräch"}
+          ] do
+        plain = String.replace(type, " (intern)", "")
+
+        expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
+          listed([])
+        end)
+
+        expect(HTTPClientMock, :request, fn :post, @room_api, body, _headers, _opts ->
+          body = Jason.decode!(body)
+          assert body["roomName"] == name
+
+          assert body["description"] ==
+                   "Ihr #{plain} mit Somonto.\n\nReference: " <> @reference
+
+          created(%{"token" => "abc123xy"})
+        end)
+
+        config =
+          update_in(booking(@config), [:event_details], fn details ->
+            %{details | summary: type <> " with Lea Muster", company: company}
+          end)
+
+        assert {:ok, %RoomData{}} = NextcloudTalkProvider.create_meeting_room(config)
+      end
+    end
+
+    test "description/1 falls back to the generic line for a title without a meeting type" do
+      assert BookingConversation.description("Erstgespräch mit Lea Muster") ==
+               "Ihr Erstgespräch mit Somonto."
+
+      assert BookingConversation.description("Intro call") == "Ihr Termin mit Somonto."
+      assert BookingConversation.description(nil) == "Ihr Termin mit Somonto."
+    end
+
     test "creates nothing while the lookup is throttled" do
       expect(HTTPClientMock, :request, fn :get, @room_list, _body, _headers, _opts ->
         {:ok, %Req.Response{status: 429, body: @throttled}}

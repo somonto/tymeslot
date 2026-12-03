@@ -92,7 +92,9 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
   # Never translated: it is how an earlier attempt's conversation is found.
   @reference_label "Reference: "
 
-  # Fixed German, not gettext: every Somonto guest speaks German.
+  # Fixed German, not gettext: every Somonto guest speaks German. A booking
+  # whose meeting type is known gets "Ihr <meeting type> mit Somonto."
+  # (Niklas 03.12.2026), any other this generic line.
   @description "Ihr Termin mit Somonto."
 
   @doc """
@@ -309,20 +311,34 @@ defmodule Tymeslot.Integrations.Video.Providers.NextcloudTalk.BookingConversatio
         "permissions" => @guest_permissions
       }
       |> Map.merge(lobby_params(Map.get(details, :start_time)))
-      |> Map.merge(description_params(reference))
+      |> Map.merge(description_params(reference, Map.get(details, :summary)))
     end)
   end
 
   # No lobby, with or without a start time: guests get straight in.
   defp lobby_params(_start_time), do: %{"lobbyState" => @no_lobby}
 
-  defp description_params(nil), do: %{}
+  defp description_params(nil, _summary), do: %{}
 
-  defp description_params(reference) do
+  defp description_params(reference, summary) do
     %{
-      "description" =>
-        @description <> "\n\n" <> @reference_label <> reference
+      "description" => description(summary) <> "\n\n" <> @reference_label <> reference
     }
   end
+
+  @doc """
+  The conversation's description for a booking titled `summary`: "Ihr
+  <meeting type> mit Somonto." when the title names its meeting type (as
+  `room_name/2` reads it), "Ihr Termin mit Somonto." otherwise.
+  """
+  @spec description(term()) :: String.t()
+  def description(summary) when is_binary(summary) do
+    case meeting_type(summary) do
+      nil -> @description
+      type -> "Ihr " <> String.slice(type, 0, @max_room_name_length) <> " mit Somonto."
+    end
+  end
+
+  def description(_summary), do: @description
 
 end

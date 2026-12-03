@@ -13,12 +13,16 @@ import { WeekGridScroll } from "../hooks/week_grid_scroll"
 import { ClampedText } from "../hooks/clamped_text"
 import { installRevealIntoView } from "../reveal_into_view"
 import { installWeiterScroll } from "../somonto_weiter_scroll"
+import { installZurueck } from "../somonto_zurueck"
 
 // `JS.dispatch("tymeslot:reveal", ...)` from a booking page's templates.
 installRevealIntoView()
 
 // Somonto fork: after a time is picked, glide to "Next step" when it is out of sight.
 installWeiterScroll()
+
+// Somonto fork: Back on the confirmation goes where the booking came from.
+installZurueck()
 
 // Define public-specific hooks
 // (RecaptchaV3 is already registered in CoreHooks and inherited via initializeBundle)

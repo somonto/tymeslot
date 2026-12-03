@@ -257,7 +257,16 @@ defmodule TymeslotWeb.Live.Themes.SomontoQuillDetailsTest do
       assert has_element?(view, "[data-testid='confirmation-email']", "max@muster.at")
       refute has_element?(view, "[data-testid='meeting-summary']")
       refute has_element?(view, ".custom-answers")
-      assert has_element?(view, "[data-testid='schedule-another']")
+      # Niklas 03.12.2026: the meeting type with date and time, Back and "Add to
+      # calendar", no "Schedule another meeting".
+      assert has_element?(view, "[data-testid='confirmation-meeting']", "Erstgespräch")
+      refute has_element?(view, "[data-testid='schedule-another']")
+      assert has_element?(view, "[data-testid='add-to-calendar']")
+
+      assert has_element?(
+               view,
+               "[data-testid='confirmation-back'][data-somonto-zurueck='zurueck'][href='https://somonto.com/']"
+             )
 
       meeting =
         Repo.get_by!(MeetingSchema, organizer_user_id: user.id, attendee_email: "max@muster.at")
@@ -265,6 +274,14 @@ defmodule TymeslotWeb.Live.Themes.SomontoQuillDetailsTest do
       assert meeting.attendee_name == "Max Muster"
       assert meeting.custom_field_answers["cf-company"] == "Tischlerei Muster GmbH"
       assert meeting.custom_field_answers["cf-phone"] =~ "660"
+    end
+
+    test "Back closes the window on an internal page, goes back on any other" do
+      alias TymeslotWeb.Themes.Quill.Scheduling.Components.ConfirmationComponent
+
+      assert ConfirmationComponent.zurueck_modus(%{slug: "15-minuten-intern"}) == "schliessen"
+      assert ConfirmationComponent.zurueck_modus(%{slug: "15-minuten"}) == "zurueck"
+      assert ConfirmationComponent.zurueck_modus(nil) == "zurueck"
     end
 
     test "Enter in the name field moves on instead of submitting", %{conn: conn} do
