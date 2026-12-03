@@ -37,7 +37,7 @@ defmodule TymeslotWeb.Live.Scheduling.CalendarHelpers do
     |> anchor_on(today)
     |> assign(
       :calendar_landing,
-      Map.put(calendar_window(today, socket.assigns.week_start), :selected_date, nil)
+      Map.put(calendar_window(today, socket.assigns.week_start, today), :selected_date, nil)
     )
   end
 
@@ -139,15 +139,32 @@ defmodule TymeslotWeb.Live.Scheduling.CalendarHelpers do
   """
   @spec anchor_on(Phoenix.LiveView.Socket.t(), Date.t()) :: Phoenix.LiveView.Socket.t()
   def anchor_on(socket, %Date{} = date),
-    do: assign(socket, calendar_window(date, socket.assigns.week_start))
+    do:
+      assign(
+        socket,
+        calendar_window(date, socket.assigns.week_start, socket.assigns[:calendar_today])
+      )
 
-  defp calendar_window(date, week_start) do
+  defp calendar_window(date, week_start, today) do
     %{
       current_year: date.year,
       current_month: date.month,
-      current_week_start: Date.beginning_of_week(date, week_start)
+      current_week_start: rolling_week_start(date, week_start, today)
     }
   end
+
+  # Somonto (Niklas 03.12.2026): Die Woche beginnt am heutigen Tag, nicht am Montag,
+  # damit die ersten sieben Tage ab heute (davon fünf buchbar) ohne Blättern zu sehen sind.
+  # Weitere Wochen folgen in Schritten von sieben Tagen ab heute. Ohne bekanntes Heute
+  # oder für Tage vor heute gilt die Kalenderwoche wie upstream.
+  defp rolling_week_start(date, week_start, %Date{} = today) do
+    case Date.diff(date, today) do
+      diff when diff >= 0 -> Date.add(today, div(diff, 7) * 7)
+      _ -> Date.beginning_of_week(date, week_start)
+    end
+  end
+
+  defp rolling_week_start(date, week_start, _today), do: Date.beginning_of_week(date, week_start)
 
   @doc """
   Opens the calendar for an arrival at the schedule step.

@@ -893,3 +893,8 @@ html.quill-theme .confirmation-close-hint { color: var(--somonto-gedaempft) !imp
   html.quill-theme .booking-actions.confirmation-actions { flex-direction: column-reverse; }
   html.quill-theme .booking-actions.confirmation-actions > * { flex: 1 1 auto !important; width: 100%; min-height: 50px; }
 }
+
+/* Woche statt Monat (Tymeslot 1.41.0-somonto.11, Niklas 03.12.2026): auf jeder Breite die Wochenleiste ab heute (7 Tage, davon 5 buchbar),
+   nie das Monatsraster. */
+html.quill-theme .calendar-monthly { display: none !important; }
+html.quill-theme .calendar-weekly { display: block !important; }
