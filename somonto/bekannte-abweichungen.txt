@@ -297,3 +297,4 @@ TymeslotWeb.Live.Scheduling.WeekSlotsFlowTest :: loading the week the grid waits
 TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a French visitor's week starts on Monday
 TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a US visitor's week starts on Sunday
 TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a bare English header falls back to the organiser's Sunday
+TymeslotWeb.Live.Scheduling.CalendarPubSubTest :: calendar event PubSub ignores calendar events for other users
