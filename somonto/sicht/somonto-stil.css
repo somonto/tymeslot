@@ -875,10 +875,11 @@ html.quill-theme .calendar-download-button { white-space: nowrap; justify-conten
   hyphens: none;
 }
 
-/* Hintergrund immer weiß (Niklas 03.12.2026), unabhängig von der Hintergrund-Einstellung in Tymeslot; eingebettet bleibt er durchsichtig
-   über der weißen Website. */
-html.quill-theme:not([data-embed-layout]) .main-gradient,
-html.quill-theme:not([data-embed-layout]) .booker-page { background: #ffffff !important; background-image: none !important; }
+/* Hintergrund immer weiß (Niklas 03.12.2026), auch eingebettet und unabhängig von der Hintergrund-Einstellung in Tymeslot (die setzt den
+   Verlauf als Inline-Stil auf .main-gradient; data-embed-layout steht auf jeder Seite, taugt also nicht als Unterscheidung). */
+html.quill-theme .main-gradient,
+html.quill-theme .booker-page,
+html.quill-theme .footer-gradient { background: #ffffff !important; background-image: none !important; }
 
 /* Bestätigung neu (Tymeslot 1.41.0-somonto.10, Niklas 03.12.2026): wie die Übersicht. Terminkarte (Terminart, Datum, Uhrzeit), darunter
    „Zurück“ links und „Zum Kalender hinzufügen“ rechts; kein „Weiteren Termin buchen“. Am Handy untereinander, der Hauptknopf oben. */
