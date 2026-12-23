@@ -92,7 +92,11 @@ defmodule TymeslotWeb.Plugs.LocalePlug do
   def call(conn, opts) do
     session? = Keyword.get(opts, :session, true)
     choice = conn.params["locale"] |> normalize_locale() |> Locales.acceptable()
-    conn = if session? and choice, do: put_session(conn, @session_key, choice), else: conn
+
+    # Somonto fork: the informal variant applies to this page only and is never
+    # remembered, so a later visit without `?locale=du` is formal again.
+    remember? = session? and choice && Locales.base(choice) == choice
+    conn = if remember?, do: put_session(conn, @session_key, choice), else: conn
 
     path_locale = normalize_locale(conn.assigns[:path_locale])
     tags = header_tags(conn)

@@ -12,6 +12,13 @@ defmodule Tymeslot.Locales do
   # (dev). See `TymeslotWeb.Gettext.Pseudo`.
   @pseudo_code "pseudo"
 
+  # Somonto fork: German that addresses the visitor informally ("du"), for booking
+  # pages embedded in Somonto's landing pages (`?locale=du`). Like the pseudo
+  # locale it is absent from `:supported`, so no picker offers it, nothing stores
+  # it, and emails keep the formal German. Its catalogue holds only the sentences
+  # that differ; the rest falls back to `base/1`.
+  @informal_code "du"
+
   @doc """
   Returns the configured default locale code, falling back to "en".
 
@@ -81,10 +88,19 @@ defmodule Tymeslot.Locales do
   """
   @spec acceptable?(term()) :: boolean()
   def acceptable?(code) when is_binary(code) do
-    code in supported_codes() or (pseudo_enabled?() and code == @pseudo_code)
+    code in supported_codes() or (pseudo_enabled?() and code == @pseudo_code) or
+      (code == @informal_code and "de" in supported_codes())
   end
 
   def acceptable?(_code), do: false
+
+  @doc """
+  The language behind a locale: "de" for the informal German variant, any other
+  code unchanged. Use it wherever a locale is stored, formatted or announced.
+  """
+  @spec base(term()) :: term()
+  def base(@informal_code), do: "de"
+  def base(code), do: code
 
   @doc """
   Returns `code` unchanged when it is acceptable (see `acceptable?/1`), or

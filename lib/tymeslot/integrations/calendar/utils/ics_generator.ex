@@ -236,7 +236,7 @@ defmodule Tymeslot.Integrations.Calendar.IcsGenerator do
   # `generate_ics_with/4`) so it cannot drift from the surrounding email
   # translation.
   defp language_param do
-    locale = Gettext.get_locale(TymeslotWeb.Gettext)
+    locale = Locales.base(Gettext.get_locale(TymeslotWeb.Gettext))
 
     if locale in Locales.supported_codes(), do: ";LANGUAGE=#{locale}", else: ""
   end

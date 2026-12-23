@@ -1,0 +1,32 @@
+# Somonto: Du-Fassung für die Landingpages (?locale=du). Nur abweichende Sätze, alles andere kommt aus "de".
+msgid ""
+msgstr ""
+"Language: du\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Email has an invalid domain ending (.%{tld}). Did you mean .%{suggestion}?"
+msgstr "E-Mail hat eine ungültige Endung (.%{tld}). Meintest du .%{suggestion}?"
+
+msgid "Email has an unrecognised domain ending (.%{tld}). Did you mean .%{suggestion}?"
+msgstr "E-Mail hat eine unbekannte Endung (.%{tld}). Meintest du .%{suggestion}?"
+
+msgid "Enter a full address starting with https://, for example https://example.com"
+msgstr "Gib die vollständige Adresse mit https:// am Anfang ein, zum Beispiel https://example.com"
+
+msgid "Please acknowledge to continue"
+msgstr "Bitte bestätige, um fortzufahren"
+
+msgid "Please choose an option"
+msgstr "Bitte wähl eine Option"
+
+msgid "Please choose at least %{min}"
+msgstr "Bitte wähl mindestens %{min} aus"
+
+msgid "Please choose at least one option"
+msgstr "Bitte wähl mindestens eine Option"
+
+msgid "Please choose at most %{max}"
+msgstr "Bitte wähl höchstens %{max} aus"
+
+msgid "Please choose one of the available options"
+msgstr "Bitte wähl eine der verfügbaren Optionen"

@@ -39,6 +39,7 @@ defmodule TymeslotWeb.Live.Scheduling.Handlers.BookingSubmissionHandlerComponent
   alias Tymeslot.CustomFields
   alias Tymeslot.Demo
   alias Tymeslot.Infrastructure.Logging.LogFormat
+  alias Tymeslot.Locales
   alias Tymeslot.MeetingPayments
   alias Tymeslot.Meetings
   alias Tymeslot.Meetings.Approval
@@ -418,7 +419,7 @@ defmodule TymeslotWeb.Live.Scheduling.Handlers.BookingSubmissionHandlerComponent
       booking_page_id: BookingPages.page_id(socket.assigns[:organizer_profile]),
       requires_approval: Approval.required?(socket.assigns[:meeting_type]),
       attendee_locale:
-        socket.assigns[:locale] || Application.get_env(:tymeslot, :locales)[:default] || "en",
+        Locales.base(socket.assigns[:locale]) || Application.get_env(:tymeslot, :locales)[:default] || "en",
       # Always true for public booking flow
       with_video_room: true,
       custom_fields_snapshot: Map.get(sanitized_params, "custom_fields_snapshot", []),

@@ -1,0 +1,14 @@
+# Somonto: Du-Fassung für die Landingpages (?locale=du). Nur abweichende Sätze, alles andere kommt aus "de".
+msgid ""
+msgstr ""
+"Language: du\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Your Timezone"
+msgstr "Deine Zeitzone"
+
+msgid "This app requires JavaScript to function. Please enable it in your browser settings."
+msgstr "Diese App benötigt JavaScript, um zu funktionieren. Bitte schalte es in deinen Browsereinstellungen ein."
+
+msgid "Your session has changed since this page was opened. Please try again."
+msgstr "Deine Sitzung hat sich geändert, seit diese Seite geöffnet wurde. Bitte versuch es noch einmal."

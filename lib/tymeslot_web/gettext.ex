@@ -27,4 +27,5 @@ defmodule TymeslotWeb.Gettext do
   """
   use Gettext.Backend, otp_app: :tymeslot, split_module_by: [:locale, :domain]
   use TymeslotWeb.Gettext.PseudoFallback
+  use TymeslotWeb.Gettext.InformalFallback
 end

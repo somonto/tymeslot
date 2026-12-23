@@ -50,6 +50,12 @@ Tymeslot-Version.
   wieder grüne Tests meldet der Lauf als `GREEN`, die Zeile fliegt dann raus. Beim monatlichen Nachziehen: neue
   `NEW`-Zeilen ansehen, echte Brüche beheben, nur Prüfungen des alten Ablaufs in die Liste.
 
+## 1.41.0-somonto.14 (23.12.2026)
+
+Informal German for booking pages embedded in Somonto's landing pages: `?locale=du` (`Locales.base/1`,
+`Gettext.InformalFallback`, `priv/gettext/du` with only the differing sentences). Applies to that page only: not in any
+picker, not remembered, stored as `de`, emails stay formal. No migration.
+
 ## 1.41.0-somonto.13 (23.12.2026)
 
 Link previews of booking pages: always the Somonto card (`priv/static/images/brand/somonto-linkbild.jpg`), title and

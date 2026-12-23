@@ -386,7 +386,7 @@ defmodule TymeslotWeb.Themes.Shared.LocalizationHelpers do
   @spec mid_sentence_weekday(1..7) :: String.t()
   def mid_sentence_weekday(day) do
     name = weekday_name(day)
-    if current_locale() in ["en", "de"], do: name, else: String.downcase(name)
+    if current_locale() in ["en", "de", "du"], do: name, else: String.downcase(name)
   end
 
   # A month named inside a date takes a different form from a standalone one in
