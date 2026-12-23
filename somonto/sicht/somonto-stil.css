@@ -898,3 +898,14 @@ html.quill-theme .confirmation-close-hint { color: var(--somonto-gedaempft) !imp
    nie das Monatsraster. */
 html.quill-theme .calendar-monthly { display: none !important; }
 html.quill-theme .calendar-weekly { display: block !important; }
+
+/* In einer Karte (Niklas 23.12.2026: Karte in der Karte „nicht clean“): Die Kunden-Landingpage bettet mit `layout=column` in ihre eigene weiße Karte ein.
+   Dann zeichnet Tymeslot keinen Rand, keinen Schatten und keinen seitlichen Abstand; Seiten ohne `layout=column` (/beratung) bleiben gleich. */
+html.quill-theme[data-embedded][data-embed-layout="column"] .glass-morphism-card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html.quill-theme[data-embedded][data-embed-layout="column"] .quill-container { padding-inline: 0 !important; }
+html.quill-theme[data-embedded][data-embed-layout="column"] :is(.calendar-section, .calendar-card .schedule-card-header, .schedule-organizer) { padding-inline: 0 !important; }
+html.quill-theme[data-embedded][data-embed-layout="column"] .schedule-organizer { padding-top: 0; }
+html.quill-theme[data-embedded][data-embed-layout="column"] .booking-card-body { padding: 8px 8px 16px; }
+@media (max-width: 300px) {
+  html.quill-theme[data-embedded][data-embed-layout="column"] .schedule-organizer__greeting { white-space: normal; line-height: 1.25; }
+}
