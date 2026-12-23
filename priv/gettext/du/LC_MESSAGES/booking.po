@@ -1,0 +1,173 @@
+# Somonto: Du-Fassung für die Landingpages (?locale=du). Nur abweichende Sätze, alles andere kommt aus "de".
+msgid ""
+msgstr ""
+"Language: du\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%{name}, your meeting %{organizer} has been rescheduled."
+msgstr "%{name}, dein Termin %{organizer} wurde verschoben."
+
+msgid "%{name}, your meeting %{organizer} is confirmed"
+msgstr "%{name}, dein Termin %{organizer} ist bestätigt"
+
+msgid "Complete your payment in the new tab"
+msgstr "Schließ deine Zahlung im neuen Tab ab"
+
+msgid "Enter Your Details"
+msgstr "Bitte gib deine Daten ein"
+
+msgid "Let me know what you'd like to discuss..."
+msgstr "Sag mir, was du besprechen möchtest…"
+
+msgid "Let's Connect!"
+msgstr "Lass uns sprechen!"
+
+msgid "Need to make changes? Check your email for reschedule options"
+msgstr "Möchtest du etwas ändern? In deiner E-Mail findest du Optionen zum Verschieben"
+
+msgid "Need to reschedule? Check your confirmation email."
+msgstr "Möchtest du den Termin verschieben? Schau bitte in deine Bestätigungs-E-Mail."
+
+msgid "Payment was cancelled. Please try booking again."
+msgstr "Die Zahlung wurde abgebrochen. Bitte versuch die Buchung noch einmal."
+
+msgid "Please correct the errors below."
+msgstr "Bitte korrigiere die markierten Angaben."
+
+msgid "Please fill in all required fields"
+msgstr "Bitte füll alle Pflichtfelder aus"
+
+msgid "Please select a date to see available times"
+msgstr "Bitte wähl ein Datum, um verfügbare Zeiten zu sehen"
+
+msgid "Please select another date"
+msgstr "Bitte wähl ein anderes Datum"
+
+msgid "We opened Stripe Checkout in a new browser tab. Once your payment is confirmed, this page updates automatically."
+msgstr "Wir haben Stripe Checkout in einem neuen Browser-Tab geöffnet. Sobald deine Zahlung bestätigt wurde, aktualisiert sich diese Seite automatisch."
+
+msgid "Your Name"
+msgstr "Dein Name"
+
+msgid "Your answers"
+msgstr "Deine Antworten"
+
+msgid "Your timezone"
+msgstr "Deine Zeitzone"
+
+msgid "Enter a valid email address."
+msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
+
+msgid "You don't need to add your own email as a guest."
+msgstr "Du musst deine eigene E-Mail-Adresse nicht als Gast hinzufügen."
+
+msgid "Security verification failed. Please try again."
+msgstr "Sicherheitsüberprüfung fehlgeschlagen. Bitte versuch es noch einmal."
+
+msgid "Security verification is currently unavailable. This may be caused by JavaScript being disabled, browser privacy extensions (Privacy Badger, uBlock Origin, etc.), or network security policies. Please adjust your settings or contact support if the problem persists."
+msgstr "Die Sicherheitsüberprüfung ist derzeit nicht verfügbar. Grund kann ausgeschaltetes JavaScript, eine Browser-Erweiterung für Datenschutz (Privacy Badger, uBlock Origin usw.) oder eine Sperre im Netzwerk sein. Bitte pass deine Einstellungen an oder schreib dem Support, falls das Problem bleibt."
+
+msgid "Too many booking attempts. Please try again later."
+msgstr "Zu viele Buchungsversuche. Bitte versuch es später noch einmal."
+
+msgid "Your booking is already being processed. Please wait..."
+msgstr "Deine Buchung wird bereits verarbeitet. Bitte warten…"
+
+msgid "Pick an option to get started."
+msgstr "Wähl eine Option, um zu beginnen."
+
+msgid "This scheduling page requires JavaScript to book meetings. Please enable it to continue."
+msgstr "Diese Buchungsseite benötigt JavaScript, um Termine zu buchen. Bitte schalte es ein, um fortzufahren."
+
+msgid "No time slots could be loaded. Please try again."
+msgstr "Zeitfenster konnten nicht geladen werden. Bitte versuch es noch einmal."
+
+msgid "%{organizer} confirms each booking personally, so submitting this sends a request rather than booking the time outright. The slot is held for you while they decide."
+msgstr "%{organizer} bestätigt jede Buchung persönlich. Mit dem Absenden schickst du also eine Anfrage, statt den Termin direkt zu buchen. Der Termin wird für dich reserviert, während entschieden wird."
+
+msgid "%{organizer} still has to accept this time. We'll email you either way, and the slot is held for you until then."
+msgstr "%{organizer} muss diesen Termin noch bestätigen. Wir schreiben dir in jedem Fall, und bis dahin ist der Termin für dich reserviert."
+
+msgid "%{name}, your request has been sent."
+msgstr "%{name}, deine Anfrage wurde gesendet."
+
+msgid "%{name}, your request to %{organizer_name} has been sent."
+msgstr "%{name}, deine Anfrage an %{organizer_name} wurde gesendet."
+
+msgid "Changed your mind? Your request email has a link to withdraw it."
+msgstr "Meinung geändert? Deine Anfrage-E-Mail enthält einen Link zum Zurückziehen."
+
+msgid "Enter the number we should call you on."
+msgstr "Gib die Nummer an, unter der wir dich erreichen."
+
+msgid "We'll call you"
+msgstr "Wir rufen dich an"
+
+msgid "Your phone number"
+msgstr "Deine Telefonnummer"
+
+msgid "Something went wrong on this page. Please try again."
+msgstr "Auf dieser Seite ist etwas schiefgelaufen. Bitte versuch es noch einmal."
+
+msgid "This page could not be loaded. Please try again."
+msgstr "Diese Seite konnte nicht geladen werden. Bitte versuch es noch einmal."
+
+msgid "The address will be arranged with you after booking."
+msgstr "Die Adresse wird nach der Buchung mit dir abgestimmt."
+
+msgid "This time only has room for %{count} of your guests, so the rest were removed."
+msgid_plural "This time only has room for %{count} of your guests, so the rest were removed."
+msgstr[0] "Zu dieser Zeit ist nur Platz für %{count} deiner Gäste, die übrigen wurden entfernt."
+msgstr[1] "Zu dieser Zeit ist nur Platz für %{count} deiner Gäste, die übrigen wurden entfernt."
+
+msgid "You can add up to %{count} guest."
+msgid_plural "You can add up to %{count} guests."
+msgstr[0] "Du kannst bis zu %{count} Gast hinzufügen."
+msgstr[1] "Du kannst bis zu %{count} Gäste hinzufügen."
+
+msgid "Group session: you have one of %{count} spot."
+msgid_plural "Group session: you have one of %{count} spots."
+msgstr[0] "Gruppentermin: Du hast einen von %{count} Plätzen."
+msgstr[1] "Gruppentermin: Du hast einen von %{count} Plätzen."
+
+msgid "Moving your spot on %{datetime}. Pick a new time below."
+msgstr "Du verschiebst deinen Platz vom %{datetime}. Wähl unten eine neue Zeit."
+
+msgid "This link to move your spot has already been used. You can book a new time below."
+msgstr "Dieser Link zum Verschieben deines Platzes wurde bereits verwendet. Unten kannst du einen neuen Termin buchen."
+
+msgid "This page could not be updated. Please try again."
+msgstr "Diese Seite konnte nicht aktualisiert werden. Bitte versuch es noch einmal."
+
+msgid "This step could not be opened. Please try again."
+msgstr "Dieser Schritt konnte nicht geöffnet werden. Bitte versuch es noch einmal."
+
+msgid "Your last action could not be completed. Please try again."
+msgstr "Deine letzte Aktion konnte nicht abgeschlossen werden. Bitte versuch es noch einmal."
+
+msgid "Please contact the organiser"
+msgstr "Bitte melde dich beim Organisator"
+
+msgid "Please select a meeting duration first"
+msgstr "Bitte wähl zuerst eine Dauer"
+
+msgid "%{organizer} uses these details to arrange your meeting."
+msgstr "%{organizer} verwendet diese Angaben, um deinen Termin zu planen."
+
+msgid "The organiser uses these details to arrange your meeting."
+msgstr "Der Organisator verwendet diese Angaben, um deinen Termin zu planen."
+
+msgid "You're booking %{meeting} (%{duration})"
+msgstr "Du buchst: %{meeting} (%{duration})"
+
+msgid "You're booking %{meeting} (%{duration}) with %{name}"
+msgstr "Du buchst: %{meeting} (%{duration}) mit %{name}"
+
+msgid "Your details"
+msgstr "Deine Angaben"
+
+msgid "In the browser, on a phone or computer. You don't need a camera."
+msgstr "Im Browser, am Handy oder Computer. Eine Kamera brauchst du nicht."
+
+msgid "We have sent you the meeting invitation by email to %{email}."
+msgstr "Wir haben dir die Gesprächseinladung per E‑Mail an %{email} geschickt."

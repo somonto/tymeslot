@@ -93,7 +93,7 @@ defmodule TymeslotWeb.Themes.Shared.Components.ThemeShell do
         !@show_language_switcher && "hidden theme-shell__language--hidden"
       ]}>
         <.language_switcher
-          locale={@locale}
+          locale={Locales.base(@locale)}
           locales={Locales.supported()}
           dropdown_open={@language_dropdown_open}
         />

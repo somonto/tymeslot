@@ -6,6 +6,7 @@ defmodule Tymeslot.Timezones.Data do
   labels answer in the current Gettext locale.
   """
 
+  alias Tymeslot.Locales
   alias Tymeslot.Timezones.{CountryCodes, Formatting, PlaceNames, WindowsZones}
 
   alias Tymeslot.Timezones.Cities.{
@@ -289,7 +290,7 @@ defmodule Tymeslot.Timezones.Data do
   # The request's language when it has place names, English otherwise (the
   # pseudo-locale among them).
   defp locale do
-    locale = Gettext.get_locale(TymeslotWeb.Gettext)
+    locale = Locales.base(Gettext.get_locale(TymeslotWeb.Gettext))
     if Map.has_key?(@labels_by_locale, locale), do: locale, else: "en"
   end
 

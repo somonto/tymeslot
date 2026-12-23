@@ -1,0 +1,14 @@
+# Somonto: Du-Fassung für die Landingpages (?locale=du). Nur abweichende Sätze, alles andere kommt aus "de".
+msgid ""
+msgstr ""
+"Language: du\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "You've reached the limit of %{limit} %{action} per %{window}. Please try again in %{wait}."
+msgstr "Du hast das Limit von %{limit} %{action} pro %{window} erreicht. Bitte versuch es in %{wait} noch einmal."
+
+msgid "You already have a confirmed meeting at this time."
+msgstr "Du hast zu dieser Zeit bereits einen bestätigten Termin."
+
+msgid "If you are the organiser, please connect a calendar in your dashboard."
+msgstr "Falls du der Gastgeber bist: Bitte verknüpf einen Kalender in deinem Dashboard."

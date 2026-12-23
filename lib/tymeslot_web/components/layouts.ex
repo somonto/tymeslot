@@ -59,31 +59,33 @@ defmodule TymeslotWeb.Layouts do
   Returns the absolute URL of the social-share (Open Graph) image for a
   scheduling page.
 
-  Resolves in layers: the organiser's uploaded profile photo → a neutral
-  default avatar → the Tymeslot brand card. The brand card is a defensive
-  fallback used only when there is no organiser context (e.g. error pages).
+  Somonto fork (Niklas 23.12.2026): every booking link shows the same Somonto
+  card, never the organiser's photo.
   """
   @spec booking_og_image(map()) :: String.t()
-  def booking_og_image(assigns) do
-    Endpoint.url() <> booking_og_image_path(assigns[:organizer_profile])
-  end
+  def booking_og_image(_assigns), do: Endpoint.url() <> ~p"/images/brand/somonto-linkbild.jpg"
 
-  defp booking_og_image_path(%ProfileSchema{} = profile) do
-    Profiles.uploaded_avatar_path(profile) || ~p"/images/brand/default-avatar.png"
+  @doc """
+  Returns the social-share title. Link previews are fetched without a visitor
+  language, so the fork always writes them in German.
+  """
+  @spec booking_og_title(map()) :: String.t()
+  def booking_og_title(assigns) do
+    Gettext.with_locale(TymeslotWeb.Gettext, "de", fn ->
+      case booking_organizer_name(assigns) do
+        nil -> dgettext("booking", "Schedule a meeting")
+        name -> dgettext("booking", "Schedule with %{name}", name: name)
+      end
+    end)
   end
-
-  defp booking_og_image_path(_profile), do: ~p"/images/brand/og-image.png"
 
   @doc """
   Returns the Twitter card type for a scheduling page.
 
-  A square avatar/photo pairs with the `summary` card; the wide brand fallback
-  (no organiser context) pairs with `summary_large_image`.
+  The Somonto card is wide, so it always pairs with `summary_large_image`.
   """
   @spec booking_twitter_card(map()) :: String.t()
-  def booking_twitter_card(assigns) do
-    if assigns[:organizer_profile], do: "summary", else: "summary_large_image"
-  end
+  def booking_twitter_card(_assigns), do: "summary_large_image"
 
   @doc """
   Returns the social-share description for a scheduling page, personalised with
@@ -91,15 +93,17 @@ defmodule TymeslotWeb.Layouts do
   """
   @spec booking_og_description(map()) :: String.t()
   def booking_og_description(assigns) do
-    case booking_organizer_name(assigns) do
-      nil ->
-        dgettext("booking", "Pick a time that works for you and book a meeting in seconds.")
+    Gettext.with_locale(TymeslotWeb.Gettext, "de", fn ->
+      case booking_organizer_name(assigns) do
+        nil ->
+          dgettext("booking", "Pick a time that works for you and book a meeting in seconds.")
 
-      name ->
-        dgettext("booking", "Book a meeting with %{name}. Pick a time that works for you.",
-          name: name
-        )
-    end
+        name ->
+          dgettext("booking", "Book a meeting with %{name}. Pick a time that works for you.",
+            name: name
+          )
+      end
+    end)
   end
 
   defp booking_organizer_name(assigns) do

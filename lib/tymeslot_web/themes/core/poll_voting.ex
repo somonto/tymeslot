@@ -196,7 +196,7 @@ defmodule TymeslotWeb.Themes.Core.PollVoting do
       params
       |> Map.take(["name", "email"])
       |> Map.merge(%{
-        "locale" => socket.assigns[:locale],
+        "locale" => Tymeslot.Locales.base(socket.assigns[:locale]),
         "timezone" => socket.assigns[:voter_timezone]
       })
 

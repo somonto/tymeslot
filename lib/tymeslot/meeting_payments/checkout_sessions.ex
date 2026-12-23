@@ -304,7 +304,7 @@ defmodule Tymeslot.MeetingPayments.CheckoutSessions do
   @spec stripe_locale(String.t() | nil) :: String.t()
   def stripe_locale(nil), do: "auto"
   def stripe_locale("en"), do: "en"
-  def stripe_locale("de"), do: "de"
+  def stripe_locale(locale) when locale in ["de", "du"], do: "de"
   def stripe_locale("fr"), do: "fr"
   def stripe_locale("it"), do: "it"
   def stripe_locale("cs"), do: "cs"

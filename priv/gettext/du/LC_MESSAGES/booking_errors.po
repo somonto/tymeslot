@@ -1,0 +1,65 @@
+# Somonto: Du-Fassung für die Landingpages (?locale=du). Nur abweichende Sätze, alles andere kommt aus "de".
+msgid ""
+msgstr ""
+"Language: du\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Failed to process booking. Please try again."
+msgstr "Buchung konnte nicht verarbeitet werden. Bitte versuch es noch einmal."
+
+msgid "Host could not be found. Please refresh and try again."
+msgstr "Der Gastgeber konnte nicht gefunden werden. Bitte lade die Seite neu und versuch es noch einmal."
+
+msgid "Payments are not available for this booking. Please contact the host."
+msgstr "Für diese Buchung sind keine Zahlungen möglich. Bitte melde dich beim Gastgeber."
+
+msgid "Please fill in all required fields before submitting."
+msgstr "Bitte füll alle Pflichtfelder aus, bevor du absendest."
+
+msgid "Please select a date"
+msgstr "Bitte wähl ein Datum"
+
+msgid "Please select a date and time"
+msgstr "Bitte wähl ein Datum und eine Uhrzeit"
+
+msgid "Please select a meeting duration"
+msgstr "Bitte wähl eine Termindauer"
+
+msgid "Please select a time"
+msgstr "Bitte wähl eine Uhrzeit"
+
+msgid "The guest email must differ from your own address"
+msgstr "Die E-Mail-Adresse des Gastes muss sich von deiner eigenen unterscheiden"
+
+msgid "The host is no longer accepting bookings for this period. Please pick a different day."
+msgstr "Der Gastgeber nimmt für diesen Zeitraum keine Buchungen mehr an. Bitte wähl einen anderen Tag."
+
+msgid "This is your current time. Pick a different time to move your spot."
+msgstr "Das ist deine aktuelle Zeit. Wähl eine andere Zeit, um deinen Platz zu verschieben."
+
+msgid "This meeting could not be found. Please refresh and try again."
+msgstr "Dieser Termin konnte nicht gefunden werden. Bitte lade die Seite neu und versuch es noch einmal."
+
+msgid "This meeting type is no longer available. Please go back and select another."
+msgstr "Dieser Termintyp ist nicht mehr verfügbar. Bitte geh zurück und wähl einen anderen."
+
+msgid "This meeting type is no longer available. Please refresh the page."
+msgstr "Dieser Termintyp ist nicht mehr verfügbar. Bitte lade die Seite neu."
+
+msgid "This time slot is no longer available. Please select a different time."
+msgstr "Dieses Zeitfenster ist nicht mehr verfügbar. Bitte wähl eine andere Zeit."
+
+msgid "We couldn't check the host's calendar right now. Please try again in a few minutes."
+msgstr "Wir konnten den Kalender des Gastgebers gerade nicht prüfen. Bitte versuch es in ein paar Minuten noch einmal."
+
+msgid "We couldn't start the payment process. Please try again."
+msgstr "Der Zahlungsvorgang konnte nicht gestartet werden. Bitte versuch es noch einmal."
+
+msgid "You already have a spot at this time. Check your email for your booking confirmation."
+msgstr "Du hast zu dieser Zeit bereits einen Platz. Deine Buchungsbestätigung findest du in deinen E-Mails."
+
+msgid "You cannot book more than %{days} days in advance"
+msgstr "Du kannst nicht mehr als %{days} Tage im Voraus buchen"
+
+msgid "Failed to create meeting. Please try again."
+msgstr "Der Termin konnte nicht erstellt werden. Bitte versuch es noch einmal."

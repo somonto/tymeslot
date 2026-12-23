@@ -7,6 +7,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   2026"), as in every other supported language.
   """
 
+  alias Tymeslot.Locales
   alias Tymeslot.Utils.DateTimeUtils.TimeFormat
 
   @doc """
@@ -32,7 +33,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   - pt/es: 5 de abril de 2026 (the linking "de" is not optional)
   """
   @spec order_date_parts(String.t() | integer(), String.t(), integer(), String.t()) :: String.t()
-  def order_date_parts(day, month_name, year, locale) when locale in ["de", "cs"],
+  def order_date_parts(day, month_name, year, locale) when locale in ["de", "du", "cs"],
     do: "#{day}. #{month_name} #{year}"
 
   def order_date_parts(day, month_name, year, locale) when locale in ["pt", "es"],
@@ -58,7 +59,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
         linked_range(start_date, start_month, end_date, end_month)
 
       _other_locale ->
-        day_suffix = if locale in ["de", "cs"], do: ".", else: ""
+        day_suffix = if locale in ["de", "du", "cs"], do: ".", else: ""
         day_first_range(start_date, start_month, end_date, end_month, day_suffix)
     end
   end
@@ -161,7 +162,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   @spec get_month_names(String.t(), :full | :short) :: [String.t()]
   def get_month_names(locale, format \\ :full) do
     @month_names
-    |> Map.get(locale, @default_month_names)
+    |> Map.get(Locales.base(locale), @default_month_names)
     |> Map.fetch!(format)
   end
 
@@ -230,7 +231,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   @spec get_weekday_names(String.t(), :full | :short | :narrow) :: [String.t()]
   def get_weekday_names(locale, format \\ :short) do
     @weekday_names
-    |> Map.get(locale, @default_weekday_names)
+    |> Map.get(Locales.base(locale), @default_weekday_names)
     |> Map.fetch!(format)
   end
 
@@ -419,7 +420,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
 
   # Day-and-month order, unpadded, shared by the weekday and short shapes.
   # Mirrors `order_date_parts/4`'s locale groups.
-  defp day_month(date, month_name, locale) when locale in ["de", "cs"],
+  defp day_month(date, month_name, locale) when locale in ["de", "du", "cs"],
     do: "#{date.day}. #{month_name}"
 
   # Portuguese and Spanish link day and month with "de" ("5 de fevereiro").
@@ -522,7 +523,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   # character so these clauses cannot be mistaken for `" "` at a glance.
   @group_space "\u00A0"
 
-  defp thousand_separator("de"), do: "."
+  defp thousand_separator(locale) when locale in ["de", "du"], do: "."
   defp thousand_separator("it"), do: "."
   defp thousand_separator("pt"), do: "."
   defp thousand_separator("uk"), do: @group_space
@@ -533,7 +534,7 @@ defmodule TymeslotWeb.Helpers.LocaleFormat do
   defp thousand_separator("es"), do: @group_space
   defp thousand_separator(_other_locale), do: ","
 
-  defp decimal_separator("de"), do: ","
+  defp decimal_separator(locale) when locale in ["de", "du"], do: ","
   defp decimal_separator("it"), do: ","
   defp decimal_separator("pt"), do: ","
   defp decimal_separator("uk"), do: ","

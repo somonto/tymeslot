@@ -27,37 +27,30 @@ defmodule TymeslotWeb.SchedulingOgMetaTest do
   end
 
   describe "organiser booking page" do
-    test "uses the neutral default avatar when no photo is uploaded", %{
-      conn: conn,
-      username: username
-    } do
-      html = conn |> get(~p"/#{username}") |> html_response(200)
-
-      assert html =~ ~s(<meta property="og:image" content=")
-      assert html =~ "/images/brand/default-avatar.png"
-      assert html =~ ~s(<meta name="twitter:card" content="summary")
-      # Square avatar pairs with the `summary` card, not the wide variant.
-      refute html =~ ~s(content="summary_large_image")
-      # Never expose the in-app initials data URI to social scrapers.
-      refute html =~ ~s(property="og:image" content="data:image/svg)
-    end
-
-    test "uses the uploaded profile photo as the share image", %{conn: conn} do
+    test "always shares the Somonto card, never the organiser's photo", %{conn: conn} do
       profile = insert(:profile, user: build(:user), username: "grace", avatar: "grace.png")
 
       html = conn |> get(~p"/#{profile.username}") |> html_response(200)
 
-      assert html =~ "/uploads/avatars/#{profile.id}/grace.png"
-      refute html =~ "/images/brand/default-avatar.png"
+      image = "#{Endpoint.url()}/images/brand/somonto-linkbild.jpg"
+      assert html =~ ~s(<meta property="og:image" content="#{image}")
+      assert html =~ ~s(<meta name="twitter:image" content="#{image}")
+      assert html =~ ~s(<meta name="twitter:card" content="summary_large_image")
+      assert File.exists?("priv/static/images/brand/somonto-linkbild.jpg")
     end
 
-    test "renders a personalised title and description", %{conn: conn, username: username} do
-      html = conn |> get(~p"/#{username}") |> html_response(200)
+    test "writes title and description in German whatever the request locale", %{
+      conn: conn,
+      username: username
+    } do
+      for query <- ["", "?locale=en"] do
+        html = conn |> get("/#{username}#{query}") |> html_response(200)
 
-      assert html =~ ~s(<meta property="og:title" content="Schedule with Ada Lovelace")
-      assert html =~ "Book a meeting with Ada Lovelace."
-      assert html =~ ~s(<meta property="og:type" content="profile")
-      assert html =~ ~s(<meta property="og:site_name" content="Tymeslot")
+        assert html =~ ~s(<meta property="og:title" content="Termin mit Ada Lovelace")
+        assert html =~ "Vereinbaren Sie einen Termin mit Ada Lovelace."
+        assert html =~ ~s(<meta property="og:type" content="profile")
+        assert html =~ ~s(<meta property="og:site_name" content="Somonto")
+      end
     end
 
     test "builds an absolute og:url for the booking page", %{conn: conn, username: username} do
@@ -65,30 +58,16 @@ defmodule TymeslotWeb.SchedulingOgMetaTest do
 
       assert html =~ ~s(<meta property="og:url" content="#{Endpoint.url()}/#{username}")
     end
-
-    test "localises title and description for the request locale", %{
-      conn: conn,
-      username: username
-    } do
-      html = conn |> get(~p"/#{username}?locale=de") |> html_response(200)
-
-      # Title (shared with the browser tab) and description both follow the locale.
-      assert html =~ ~s(<meta property="og:title" content="Termin mit Ada Lovelace")
-      assert html =~ "Vereinbaren Sie einen Termin mit Ada Lovelace."
-    end
   end
 
   describe "defensive fallback (no organiser context)" do
-    test "og image falls back to the Tymeslot brand card" do
-      assert Layouts.booking_og_image(%{}) =~ "/images/brand/og-image.png"
+    test "og image is the Somonto card" do
+      assert Layouts.booking_og_image(%{}) =~ "/images/brand/somonto-linkbild.jpg"
     end
 
-    test "twitter card uses the wide variant for the brand card" do
-      assert Layouts.booking_twitter_card(%{}) == "summary_large_image"
-    end
-
-    test "description falls back to a generic prompt" do
-      assert Layouts.booking_og_description(%{}) =~ "Pick a time that works for you"
+    test "title and description fall back to a generic German prompt" do
+      refute Layouts.booking_og_title(%{}) =~ "Schedule"
+      refute Layouts.booking_og_description(%{}) =~ "Pick a time"
     end
   end
 end
