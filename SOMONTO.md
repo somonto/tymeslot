@@ -43,6 +43,9 @@ Tymeslot-Version.
   die Startseite der einbettenden Seite im ganzen Fenster; sonst `https://somonto.com/`.
   `…/quill/scheduling/components/confirmation_component.ex`, `assets/js/somonto_zurueck.js`. Keine neuen Tailwind-Klassen im Fork
   (sonst neuer Hash der Quill-Datei und die Stil-Einbindung greift nicht), der Stil steht in `somonto-stil.css` (betrieb).
+- Kalender nicht lesbar (Niklas 23.12.2026): statt „keine Zeiten“ gelten die Einträge des letzten Abgleichs, höchstens 24 Stunden
+  danach; die Störung zählt weiter für die Meldungen. Risiko: ein seither eingetragener Termin fehlt.
+  `lib/tymeslot/integrations/calendar/{last_known_events,events}.ex`
 - Fußzeile ohne Quelltext-Link (Niklas 28.11.2026: „ganz weglassen“); `…/shared/components/legal_links.ex` wie v1.41.0.
 - Tests: `test/tymeslot_web/live/themes/somonto_quill_details_test.exs`, JS-Tests in `assets/js/__tests__/`.
   Tests von Tymeslot, die den alten Quill-Ablauf (Fragen je Seite, Nachrichtenfeld, Schritt „Dauer“, Fuß) prüfen, stehen in `somonto/bekannte-abweichungen.txt` (283 am 28.11.2026, CalendarPubSubTest wackelt). „Somonto prüfen“ lässt

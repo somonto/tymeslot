@@ -9,6 +9,7 @@ defmodule Tymeslot.Integrations.Calendar.LastKnownEventsTest do
 
   import Mox
 
+  alias Tymeslot.Bookings.CalendarCheck
   alias Tymeslot.Integrations.Calendar.Events
   alias Tymeslot.Integrations.HealthCheck.AvailabilityRefusalSchema
   alias Tymeslot.TestMocks
@@ -119,5 +120,29 @@ defmodule Tymeslot.Integrations.Calendar.LastKnownEventsTest do
 
     assert {:ok, []} = read(user, {:ok, []})
     assert {:error, :timeout} = read(user, {:error, :timeout})
+  end
+
+  test "a booking goes through on a free time and not onto a stored event", %{user: user} do
+    insert(:profile, user: user, timezone: "Europe/Vienna")
+    stored = user |> integration([]) |> event()
+
+    stub(Tymeslot.CalendarMock, :get_events_for_range_fresh, fn _user_id, _start, _end ->
+      {:error, :all_calendars_unavailable}
+    end)
+
+    config = %{buffer_minutes: 0, buffer_before_minutes: 0, buffer_after_minutes: 0}
+
+    slot = fn start_at ->
+      %{
+        organizer_user_id: user.id,
+        start_datetime: start_at,
+        end_datetime: DateTime.add(start_at, 15, :minute)
+      }
+    end
+
+    assert :ok = CalendarCheck.enforce(slot.(DateTime.add(stored.end_at, 2, :hour)), config)
+
+    assert {:error, :slot_unavailable} =
+             CalendarCheck.enforce(slot.(DateTime.add(stored.start_at, 10, :minute)), config)
   end
 end

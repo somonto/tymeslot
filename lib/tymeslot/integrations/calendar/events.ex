@@ -17,6 +17,7 @@ defmodule Tymeslot.Integrations.Calendar.Events do
   alias Tymeslot.Integrations.Calendar.CalDAV.SeriesWrites
   alias Tymeslot.Integrations.Calendar.CreatedEvent
   alias Tymeslot.Integrations.Calendar.Google.SeriesTransfer, as: GoogleSeriesTransfer
+  alias Tymeslot.Integrations.Calendar.LastKnownEvents
   alias Tymeslot.Integrations.Calendar.Management
   alias Tymeslot.Integrations.Calendar.Outlook.SeriesTransfer, as: OutlookSeriesTransfer
   alias Tymeslot.Integrations.Calendar.Providers.ProviderAdapter
@@ -125,14 +126,19 @@ defmodule Tymeslot.Integrations.Calendar.Events do
 
   A result saying the user's calendars could not all be read is recorded for
   `HealthCheck.Alerting`: every caller here is an availability decision (a
-  booking page, a booking submit, a poll check) that fails closed on it.
+  booking page, a booking submit, a poll check). Somonto: the events of a
+  recent sync then answer instead (`LastKnownEvents`); without one the caller
+  fails closed.
   """
   @spec get_events_for_range_fresh(user_id(), Date.t(), Date.t()) ::
           {:ok, list()} | {:error, term()}
   def get_events_for_range_fresh(user_id, start_date, end_date)
       when is_integer(user_id) do
     result = behaviour_module().get_events_for_range_fresh(user_id, start_date, end_date)
-    Alerting.track_availability(result, user_id)
+
+    result
+    |> Alerting.track_availability(user_id)
+    |> LastKnownEvents.or_stored(user_id, start_date, end_date)
   end
 
   # ---------------------------

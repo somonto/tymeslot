@@ -16,7 +16,6 @@ defmodule TymeslotWeb.Scheduling.BookingUnverifiableTest do
   @moduletag :bookings
   @moduletag :live
 
-  alias Tymeslot.Integrations.Calendar.CalendarIntegrationSchema
   alias Tymeslot.Meetings.MeetingSchema
   alias Tymeslot.Repo
   alias Tymeslot.Security.RateLimiter
@@ -82,26 +81,5 @@ defmodule TymeslotWeb.Scheduling.BookingUnverifiableTest do
 
     refute log =~ "Failed to create meeting appointment"
     assert Repo.aggregate(MeetingSchema, :count, :id) == 0
-  end
-
-  test "goes through on the last synced calendar",
-       %{conn: conn, profile: profile, event_type: event_type} do
-    Repo.update_all(CalendarIntegrationSchema,
-      set: [last_external_sync_at: DateTime.utc_now(:second)]
-    )
-
-    stub(Tymeslot.CalendarMock, :get_events_for_range_fresh, fn _user_id, _start, _end ->
-      {:error, :all_calendars_unavailable}
-    end)
-
-    view = navigate_to_booking_form(conn, profile, event_type)
-
-    view
-    |> form("form[data-testid='booking-form']", %{
-      "booking" => %{"name" => "Ada Booker", "email" => "ada@example.com"}
-    })
-    |> render_submit()
-
-    eventually(fn -> assert Repo.aggregate(MeetingSchema, :count, :id) == 1 end)
   end
 end
