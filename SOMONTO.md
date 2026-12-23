@@ -50,6 +50,11 @@ Tymeslot-Version.
   wieder grüne Tests meldet der Lauf als `GREEN`, die Zeile fliegt dann raus. Beim monatlichen Nachziehen: neue
   `NEW`-Zeilen ansehen, echte Brüche beheben, nur Prüfungen des alten Ablaufs in die Liste.
 
+## 1.41.0-somonto.13 (23.12.2026)
+
+Link previews of booking pages: always the Somonto card (`priv/static/images/brand/somonto-linkbild.jpg`), title and
+description always German, site name Somonto (`layouts.ex`, `scheduling_root.html.heex`). No migration.
+
 ## 1.41.0-somonto.12 (23.12.2026)
 
 Times behind parts of the day (Quill only): a flat day with two or more parts shows one button per part, named by its

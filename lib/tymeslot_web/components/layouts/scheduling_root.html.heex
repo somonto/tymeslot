@@ -17,19 +17,13 @@
 
     <%!-- Social share (Open Graph / Twitter) preview for booking links --%>
     <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content="Tymeslot" />
-    <meta
-      property="og:title"
-      content={assigns[:page_title] || dgettext("booking", "Schedule a meeting")}
-    />
+    <meta property="og:site_name" content="Somonto" />
+    <meta property="og:title" content={booking_og_title(assigns)} />
     <meta property="og:description" content={booking_og_description(assigns)} />
     <meta property="og:url" content={current_url(assigns)} />
     <meta property="og:image" content={booking_og_image(assigns)} />
     <meta name="twitter:card" content={booking_twitter_card(assigns)} />
-    <meta
-      name="twitter:title"
-      content={assigns[:page_title] || dgettext("booking", "Schedule a meeting")}
-    />
+    <meta name="twitter:title" content={booking_og_title(assigns)} />
     <meta name="twitter:description" content={booking_og_description(assigns)} />
     <meta name="twitter:image" content={booking_og_image(assigns)} />
 
