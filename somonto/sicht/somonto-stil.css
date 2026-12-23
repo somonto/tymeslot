@@ -399,6 +399,7 @@ html.quill-theme .slot-list__slot {
 html.quill-theme .time-slot-button:hover,
 html.quill-theme .slot-list__slot:hover:not(.slot-list__slot--selected) {
   background: #ffffff;
+  color: var(--somonto-tinte) !important; /* Quill färbt die Schrift beim Darüberfahren weiß (Befund 23.12.2026) */
   border-color: var(--somonto-akzent);
   transform: none;
 }
@@ -910,43 +911,51 @@ html.quill-theme[data-embedded][data-embed-layout="column"] .booking-card-body {
   html.quill-theme[data-embedded][data-embed-layout="column"] .schedule-organizer__greeting { white-space: normal; line-height: 1.25; }
 }
 
-/* Uhrzeiten zum Aufklappen (Tymeslot 1.41.0-somonto.12, Niklas 23.12.2026): je Tageszeit ein Knopf mit der ersten freien Zeit („ab 14:00“),
-   ein Klick öffnet nur diese Gruppe. Geschlossen mit gewählter Zeit: orange Linie. */
+/* Uhrzeiten zum Aufklappen (Tymeslot 1.41.0-somonto.12, Niklas 23.12.2026): je Tageszeit eine Kachel mit der ersten freien Zeit („ab 14:00“), alle in
+   einer Zeile im Raster der Uhrzeiten; ein Klick öffnet nur diese Gruppe unter der Zeile. Offen: Tinte umgekehrt. Zu mit gewählter Zeit: orange Linie. */
 html.quill-theme .slot-list__grid[hidden] { display: none !important; }
-html.quill-theme .slot-list__period:has(> .slot-list__period-toggle) { margin: 0 0 8px; }
+html.quill-theme .slot-list__groups:has(.slot-list__period-toggle) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html.quill-theme .slot-list__groups:has(> .slot-list__period:nth-child(2):last-child .slot-list__period-toggle),
+html.quill-theme .slot-list__groups:has(> .slot-list__period:nth-child(4):last-child .slot-list__period-toggle) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.quill-theme .slot-list__period:has(> .slot-list__period-toggle) { display: contents; }
+html.quill-theme .slot-list__grid--period { order: 1; grid-column: 1 / -1; margin: 4px 0 0; }
 html.quill-theme .slot-list__period-toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 6px;
   background: #fff;
   border: 1px solid var(--somonto-linie);
   border-radius: 6px;
   color: var(--somonto-tinte);
   font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 html.quill-theme .slot-list__period-toggle::after {
   content: "";
   flex: none;
-  width: 8px;
-  height: 8px;
-  margin: -4px 3px 0 12px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
   border: solid currentcolor;
-  border-width: 0 2px 2px 0;
+  border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
   transition: transform 160ms ease;
 }
-html.quill-theme .slot-list__period-toggle--open::after { margin-top: 4px; transform: rotate(225deg); }
 html.quill-theme .slot-list__period-toggle:hover,
 html.quill-theme .slot-list__period-toggle--selected { border-color: var(--somonto-akzent); }
-html.quill-theme .slot-list__grid--period { margin-top: 8px; padding-bottom: 8px; }
+html.quill-theme .slot-list__period-toggle--open,
+html.quill-theme .slot-list__period-toggle--open:hover { background: var(--somonto-tinte); border-color: var(--somonto-tinte); color: #fff; }
+html.quill-theme .slot-list__period-toggle--open::after { margin-top: 3px; transform: rotate(225deg); }
+@media (max-width: 300px) { html.quill-theme .slot-list__period-toggle { padding: 0 2px; font-size: 0.8125rem; } html.quill-theme .slot-list__period-toggle::after { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html.quill-theme .slot-list__period-toggle,
   html.quill-theme .slot-list__period-toggle::after { transition: none; }
