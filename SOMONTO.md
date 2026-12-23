@@ -53,11 +53,15 @@ Tymeslot-Version.
   wieder grüne Tests meldet der Lauf als `GREEN`, die Zeile fliegt dann raus. Beim monatlichen Nachziehen: neue
   `NEW`-Zeilen ansehen, echte Brüche beheben, nur Prüfungen des alten Ablaufs in die Liste.
 
-## 1.41.0-somonto.15 (23.12.2026)
+## 1.41.0-somonto.16 (23.12.2026)
 
 Booking page keeps showing free times when a calendar cannot be read: busy times from the last successful sync (at most
 24 hours old) instead of refusing everything (`Calendar.LastKnownEvents`, `events.ex`). Bookings made in Tymeslot stay
 blocked. No migration.
+
+## 1.41.0-somonto.15 (23.12.2026)
+
+The stored greeting ("Ihr Berater ist …") says "Dein" on `?locale=du`. No migration.
 
 ## 1.41.0-somonto.14 (23.12.2026)
 

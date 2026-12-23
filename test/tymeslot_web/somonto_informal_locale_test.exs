@@ -11,8 +11,10 @@ defmodule TymeslotWeb.SomontoInformalLocaleTest do
   import Tymeslot.Factory
   import Mox
 
+  alias Tymeslot.Profiles.ProfileSchema
   alias Tymeslot.Locales
   alias TymeslotWeb.Helpers.LocaleFormat
+  alias TymeslotWeb.Themes.Shared.BookingText
 
   @catalogues Path.expand("../../priv/gettext", __DIR__)
 
@@ -60,6 +62,21 @@ defmodule TymeslotWeb.SomontoInformalLocaleTest do
 
     Gettext.with_locale("de", fn ->
       assert dgettext("booking", "Your details") == "Ihre Angaben"
+    end)
+  end
+
+  test "the organiser's stored greeting is informal only on the informal page" do
+    profile = %ProfileSchema{
+      booking_text_enabled: true,
+      booking_greeting: "Ihr Berater ist Max Muster."
+    }
+
+    Gettext.with_locale("du", fn ->
+      assert BookingText.greeting(profile, "Max") == "Dein Berater ist Max Muster."
+    end)
+
+    Gettext.with_locale("de", fn ->
+      assert BookingText.greeting(profile, "Max") == "Ihr Berater ist Max Muster."
     end)
   end
 

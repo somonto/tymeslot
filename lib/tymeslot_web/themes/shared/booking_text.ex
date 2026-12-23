@@ -93,8 +93,17 @@ defmodule TymeslotWeb.Themes.Shared.BookingText do
   """
   @spec greeting(ProfileSchema.t() | nil, String.t() | nil, theme_key() | nil) ::
           String.t() | nil
-  def greeting(profile, name, theme_key \\ nil),
-    do: optional(profile, :booking_greeting, fn -> default_greeting(name, theme_key) end)
+  def greeting(profile, name, theme_key \\ nil) do
+    profile
+    |> optional(:booking_greeting, fn -> default_greeting(name, theme_key) end)
+    |> informal(Gettext.get_locale(TymeslotWeb.Gettext))
+  end
+
+  # Somonto fork: the organiser's own line is stored once, in formal German
+  # ("Ihr Berater ist …"). On a page opened with `?locale=du` it says "Dein".
+  defp informal("Ihr Berater " <> rest, "du"), do: "Dein Berater " <> rest
+  defp informal("Ihre Beraterin " <> rest, "du"), do: "Deine Beraterin " <> rest
+  defp informal(greeting, _locale), do: greeting
 
   @doc """
   The line telling the visitor what to do next, in the voice of the theme
