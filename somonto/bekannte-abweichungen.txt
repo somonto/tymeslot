@@ -298,3 +298,7 @@ TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a French visitor'
 TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a US visitor's week starts on Sunday
 TymeslotWeb.Live.Scheduling.WeekStartTest :: Rhythm week strip a bare English header falls back to the organiser's Sunday
 TymeslotWeb.Live.Scheduling.CalendarPubSubTest :: calendar event PubSub ignores calendar events for other users
+# Somonto 23.12.2026 (1.41.0-somonto.12): Design Rhythm (nicht im Einsatz), datumsabhängig; schon vor der Änderung rot (Lauf 51264749090).
+TymeslotWeb.Live.Scheduling.TimezoneChangeSelectionTest :: rhythm: a day the booker chose is dropped once it has passed in the new timezone
+TymeslotWeb.Live.Scheduling.TimezoneChangeSelectionTest :: rhythm: a day the booker chose on a reschedule survives a change of timezone
+TymeslotWeb.Live.Scheduling.TimezoneChangeSelectionTest :: rhythm: a day the booker chose survives a change of timezone, with its times reloaded for the new zone
