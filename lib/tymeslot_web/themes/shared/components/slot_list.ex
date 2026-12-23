@@ -71,6 +71,12 @@ defmodule TymeslotWeb.Themes.Shared.Components.SlotList do
       "whether to ask for a day before one is chosen; false for a page that already says " <>
         "no day can be chosen, so its notice stands alone"
 
+  attr :collapse_periods, :boolean,
+    default: false,
+    doc:
+      "Somonto fork: whether a flat day with several parts shows each part as a button " <>
+        "(\"from 14:00\", its first free time) that opens its times, one part at a time"
+
   attr :heading_tag, :string, default: "h2", values: ~w(h2 h3)
   attr :period_tag, :string, default: "div", values: ~w(div h3 h4)
 
@@ -90,11 +96,15 @@ defmodule TymeslotWeb.Themes.Shared.Components.SlotList do
     slots = MeetingUtils.normalize_slot_list(assigns.available_slots)
     grouping = SlotGrouping.group(slots, assigns.slot_interval_minutes, assigns.duration_minutes)
 
+    open_hour = SlotGrouping.effective_expanded_hour(assigns.expanded_hour, grouping)
+
     assigns =
       assign(assigns,
         slots: slots,
         grouping: grouping,
-        open_hour: SlotGrouping.effective_expanded_hour(assigns.expanded_hour, grouping),
+        open_hour: open_hour,
+        period_toggles:
+          if(assigns.collapse_periods, do: SlotGrouping.period_toggles(grouping, open_hour)),
         selected_hour: SlotGrouping.selected_hour(grouping, assigns.selected_time),
         heading: heading(assigns.theme_key),
         prompt_text: if(assigns.prompt, do: prompt(assigns.theme_key))
@@ -147,6 +157,45 @@ defmodule TymeslotWeb.Themes.Shared.Components.SlotList do
           <% true -> %>
             <div class="slot-list__groups" data-slots-loaded={@selected_date}>
               <%= case @grouping do %>
+                <% {:flat, _periods} when is_list(@period_toggles) -> %>
+                  <%!-- Somonto fork: every part of the day behind one button. The
+                       times stay in the page, hidden, so opening is instant to
+                       read out and nothing else about them changes. --%>
+                  <div :for={toggle <- @period_toggles} class="slot-list__period">
+                    <button
+                      type="button"
+                      class={[
+                        "slot-list__period-toggle",
+                        toggle.open && "slot-list__period-toggle--open",
+                        !toggle.open && Enum.any?(toggle.slots, &(&1.time == @selected_time)) &&
+                          "slot-list__period-toggle--selected"
+                      ]}
+                      data-testid="slot-period"
+                      phx-click="toggle_hour"
+                      phx-target={@target}
+                      phx-value-hour={toggle.hour}
+                      aria-expanded={to_string(toggle.open)}
+                      aria-controls={"slot-period-panel-#{toggle.first_hour}"}
+                    >
+                      {dgettext("booking", "from %{time}", time: slot_time_label(hd(toggle.slots)))}
+                    </button>
+                    <div
+                      class="slot-list__grid slot-list__grid--period"
+                      id={"slot-period-panel-#{toggle.first_hour}"}
+                      role="group"
+                      aria-label={toggle.period}
+                      hidden={!toggle.open}
+                      style={if !toggle.open, do: "display: none"}
+                    >
+                      <.slot_button
+                        :for={slot <- toggle.slots}
+                        slot={slot}
+                        selected={@selected_time == slot.time}
+                        meeting_type={@meeting_type}
+                        target={@target}
+                      />
+                    </div>
+                  </div>
                 <% {:flat, periods} -> %>
                   <%= for {period, period_slots} <- periods, period_slots != [] do %>
                     <div class="slot-list__period">
@@ -253,12 +302,15 @@ defmodule TymeslotWeb.Themes.Shared.Components.SlotList do
       phx-target={@target}
     >
       <span class="slot-list__time">
-        {LocalizationHelpers.format_time_by_locale(CalendarHelpers.parse_slot_time(@slot.time))}
+        {slot_time_label(@slot)}
       </span>
       <SeatBadge.seat_badge display={@seat_display} />
     </button>
     """
   end
+
+  defp slot_time_label(slot),
+    do: LocalizationHelpers.format_time_by_locale(CalendarHelpers.parse_slot_time(slot.time))
 
   # The status line's precedence: no date, then loading, then an error, then
   # what the day holds. Stale slots left over from the previous date must not

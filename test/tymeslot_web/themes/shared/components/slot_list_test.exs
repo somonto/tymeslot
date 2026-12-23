@@ -265,6 +265,62 @@ defmodule TymeslotWeb.Themes.Shared.Components.SlotListTest do
     end
   end
 
+  describe "parts of the day behind buttons (Somonto fork)" do
+    @day ["2:15 PM", "2:30 PM", "5:00 PM", "9:00 PM"]
+
+    defp parts(overrides) do
+      [available_slots: @day, duration_minutes: 15, collapse_periods: true]
+      |> Keyword.merge(overrides)
+      |> render_list()
+    end
+
+    defp part_labels(doc) do
+      doc
+      |> Floki.find("[data-testid=slot-period]")
+      |> Enum.map(&(&1 |> Floki.text() |> String.trim()))
+    end
+
+    defp open_parts(doc),
+      do: Floki.attribute(doc, "[data-testid=slot-period][aria-expanded=true]", "phx-value-hour")
+
+    test "each part is named by its first free time, all closed at first" do
+      doc = parts([])
+
+      assert part_labels(doc) == ["from 02:15 PM", "from 05:00 PM", "from 09:00 PM"]
+      assert open_parts(doc) == []
+      assert length(Floki.find(doc, ".slot-list__grid[hidden]")) == 3
+    end
+
+    test "the name follows the day's first free time, in German with ab" do
+      Gettext.put_locale(TymeslotWeb.Gettext, "de")
+
+      assert part_labels(parts(available_slots: ["8:00 AM", "2:45 PM"])) == [
+               "ab 08:00",
+               "ab 14:45"
+             ]
+    end
+
+    test "the opened hour opens its part only" do
+      doc = parts(expanded_hour: 14)
+
+      assert open_parts(doc) == ["14"]
+      assert times_in(doc, ".slot-list__grid:not([hidden])") == ["2:15 PM", "2:30 PM"]
+    end
+
+    test "a closed part holding the chosen time is marked" do
+      doc = parts(expanded_hour: 17, selected_time: "2:15 PM")
+
+      assert Floki.attribute(doc, ".slot-list__period-toggle--selected", "phx-value-hour") == [
+               "14"
+             ]
+    end
+
+    test "a day with one part shows its times at once, and so does a page that opts out" do
+      assert Floki.find(parts(available_slots: ["9:00 AM"]), "[data-testid=slot-period]") == []
+      assert Floki.find(parts(collapse_periods: false), "[data-testid=slot-period]") == []
+    end
+  end
+
   describe "auto-scroll" do
     test "a list scrolls itself into view by default" do
       doc = render_list(available_slots: ["9:00 AM"])

@@ -1108,3 +1108,7 @@ msgstr "V prohlížeči, na telefonu nebo počítači. Kameru nepotřebujete."
 msgid "We have sent you the meeting invitation by email to %{email}."
 msgstr "Pozvánku jsme vám poslali e-mailem na adresu %{email}."
 
+#: lib/tymeslot_web/themes/shared/components/slot_list.ex
+#, elixir-autogen, elixir-format
+msgid "from %{time}"
+msgstr "od %{time}"

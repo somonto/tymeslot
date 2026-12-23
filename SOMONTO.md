@@ -49,3 +49,10 @@ Tymeslot-Version.
   die volle Suite laufen und wird rot, sobald ein Test scheitert, der dort nicht steht (`somonto/suite_abgleich.py`);
   wieder grüne Tests meldet der Lauf als `GREEN`, die Zeile fliegt dann raus. Beim monatlichen Nachziehen: neue
   `NEW`-Zeilen ansehen, echte Brüche beheben, nur Prüfungen des alten Ablaufs in die Liste.
+
+## 1.41.0-somonto.12 (23.12.2026)
+
+Times behind parts of the day (Quill only): a flat day with two or more parts shows one button per part, named by its
+first free time ("ab 14:00"), all closed at first; a click opens that part only. `SlotList` attribute
+`collapse_periods`, `SlotGrouping.period_toggles/2`, state in the existing `expanded_hour`/`toggle_hour`. The other
+themes and a day with one part stay as upstream. Style: `.slot-list__period-toggle` in `somonto-stil.css`.

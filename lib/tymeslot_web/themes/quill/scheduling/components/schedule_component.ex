@@ -389,6 +389,7 @@ defmodule TymeslotWeb.Themes.Quill.Scheduling.Components.ScheduleComponent do
                         duration_minutes={@duration_minutes}
                         expanded_hour={@expanded_hour}
                         meeting_type={@meeting_type}
+                        collapse_periods={true}
                         target={@myself}
                       >
                         <:loading>

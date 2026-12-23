@@ -33,7 +33,8 @@ async function lauf(browser, breite, { anker = "" } = {}) {
   await page.addStyleTag({ url: "/assets/somonto-stil.css" });
   const tag = page.locator("[data-fact='date']:not([disabled])").filter({ visible: true });
   const zeiten = page.locator("[data-fact='time']:not([disabled]), [data-fact='slot']:not([disabled])").filter({ visible: true });
-  await tag.or(zeiten).first().waitFor({ timeout: 30000 });
+  const gruppen = page.locator("[data-testid='slot-period']").filter({ visible: true }); // Uhrzeiten zum Aufklappen („ab 14:00“)
+  await tag.or(gruppen).or(zeiten).first().waitFor({ timeout: 30000 });
   await bild("1-kalender");
   mehrzeilig.push(...(await messen()));
   // Handy: Ganzseitenbild lässt den Platz der klebenden Leiste „Nächster Schritt“ leer; das Bildschirmbild ganz unten zeigt das Ende echt.
@@ -44,7 +45,20 @@ async function lauf(browser, breite, { anker = "" } = {}) {
     await page.evaluate(() => scrollTo(0, 0));
   }
   // Handy: die Wochenleiste wählt den ersten freien Tag selbst, die Zeiten stehen schon da.
-  if (!(await zeiten.count())) await tag.nth(1).click();
+  if (!(await gruppen.or(zeiten).count())) await tag.nth(1).click();
+  await gruppen.or(zeiten).first().waitFor({ timeout: 15000 });
+  if (await gruppen.count()) {
+    const namen = await gruppen.allInnerTexts();
+    await bild("1c-gruppen-zu");
+    if (await zeiten.count()) throw new Error("Uhrzeiten sichtbar, obwohl alle Gruppen zu sind");
+    await gruppen.last().click();
+    await zeiten.first().waitFor({ timeout: 15000 });
+    await gruppen.first().click();
+    await page.waitForFunction(() => document.querySelectorAll("[data-testid='slot-period'][aria-expanded='true']").length === 1 && document.querySelector("[data-testid='slot-period']").getAttribute("aria-expanded") === "true", null, { timeout: 15000 });
+    const erste = (await zeiten.first().innerText()).trim();
+    if (namen[0].trim() !== `ab ${erste}`) throw new Error(`Gruppe heißt „${namen[0].trim()}“, erste Zeit ist ${erste}`);
+    await bild("1d-gruppe-offen");
+  }
   const zeit = zeiten.first();
   await zeit.waitFor({ timeout: 15000 });
   await zeit.click();

@@ -126,6 +126,46 @@ defmodule TymeslotWeb.Themes.Shared.SlotGrouping do
     end)
   end
 
+  @typedoc "One part of the day behind a button (Somonto fork)."
+  @type period_toggle :: %{
+          period: String.t(),
+          slots: [slot(), ...],
+          first_hour: 0..23,
+          hour: 0..23,
+          open: boolean()
+        }
+
+  @doc """
+  Somonto fork: the parts of a flat day as buttons, or nil where a button would
+  hide nothing worth hiding (the two-tier picker, or a day with one part).
+
+  A part is open when the opened hour falls in it. `hour` is what its button
+  sends to `toggle_hour`: the opened hour while it is open, so the click closes
+  it even if a refetch has since taken its first time, else its first hour.
+  """
+  @spec period_toggles(grouping(), 0..23 | nil) :: [period_toggle()] | nil
+  def period_toggles({:hours, _periods}, _open_hour), do: nil
+
+  def period_toggles({:flat, periods}, open_hour) do
+    case Enum.reject(periods, fn {_period, slots} -> slots == [] end) do
+      [_first, _second | _rest] = filled -> Enum.map(filled, &period_toggle(&1, open_hour))
+      _one_or_none -> nil
+    end
+  end
+
+  defp period_toggle({period, slots}, open_hour) do
+    first_hour = slots |> hd() |> hour_of()
+    open = Enum.any?(slots, &(hour_of(&1) == open_hour))
+
+    %{
+      period: period,
+      slots: slots,
+      first_hour: first_hour,
+      hour: if(open, do: open_hour, else: first_hour),
+      open: open
+    }
+  end
+
   @doc """
   Which hour holds `selected_time`, if any.
 

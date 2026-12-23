@@ -1105,3 +1105,7 @@ msgstr "W przeglądarce, na telefonie lub komputerze. Kamera nie jest potrzebna.
 msgid "We have sent you the meeting invitation by email to %{email}."
 msgstr "Wysłaliśmy zaproszenie e-mailem na adres %{email}."
 
+#: lib/tymeslot_web/themes/shared/components/slot_list.ex
+#, elixir-autogen, elixir-format
+msgid "from %{time}"
+msgstr "od %{time}"

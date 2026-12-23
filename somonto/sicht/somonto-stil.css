@@ -909,3 +909,45 @@ html.quill-theme[data-embedded][data-embed-layout="column"] .booking-card-body {
 @media (max-width: 300px) {
   html.quill-theme[data-embedded][data-embed-layout="column"] .schedule-organizer__greeting { white-space: normal; line-height: 1.25; }
 }
+
+/* Uhrzeiten zum Aufklappen (Tymeslot 1.41.0-somonto.12, Niklas 23.12.2026): je Tageszeit ein Knopf mit der ersten freien Zeit („ab 14:00“),
+   ein Klick öffnet nur diese Gruppe. Geschlossen mit gewählter Zeit: orange Linie. */
+html.quill-theme .slot-list__grid[hidden] { display: none !important; }
+html.quill-theme .slot-list__period:has(> .slot-list__period-toggle) { margin: 0 0 8px; }
+html.quill-theme .slot-list__period-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--somonto-linie);
+  border-radius: 6px;
+  color: var(--somonto-tinte);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+html.quill-theme .slot-list__period-toggle::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 3px 0 12px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+html.quill-theme .slot-list__period-toggle--open::after { margin-top: 4px; transform: rotate(225deg); }
+html.quill-theme .slot-list__period-toggle:hover,
+html.quill-theme .slot-list__period-toggle--selected { border-color: var(--somonto-akzent); }
+html.quill-theme .slot-list__grid--period { margin-top: 8px; padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  html.quill-theme .slot-list__period-toggle,
+  html.quill-theme .slot-list__period-toggle::after { transition: none; }
+}

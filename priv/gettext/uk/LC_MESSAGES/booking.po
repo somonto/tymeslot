@@ -1108,3 +1108,7 @@ msgstr "У браузері, на телефоні чи комп'ютері. К�
 msgid "We have sent you the meeting invitation by email to %{email}."
 msgstr "Ми надіслали вам запрошення електронною поштою на адресу %{email}."
 
+#: lib/tymeslot_web/themes/shared/components/slot_list.ex
+#, elixir-autogen, elixir-format
+msgid "from %{time}"
+msgstr "з %{time}"
