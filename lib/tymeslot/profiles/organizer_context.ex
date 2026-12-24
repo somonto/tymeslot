@@ -14,6 +14,7 @@ defmodule Tymeslot.Profiles.OrganizerContext do
   alias Tymeslot.MeetingTypes
   alias Tymeslot.Profiles.ProfileQueries
   alias Tymeslot.Profiles.ProfileSchema
+  alias Tymeslot.SomontoLead
 
   @type username :: String.t()
 
@@ -63,6 +64,7 @@ defmodule Tymeslot.Profiles.OrganizerContext do
   defp build_organizer_context(profile, address) do
     meeting_types = profile.meeting_types
     display_name = profile.full_name || get_user_name_from_profile(profile) || profile.username
+    profile = SomontoLead.dress(profile, display_name)
 
     %{
       username: BookingPages.public_address(profile) || address,

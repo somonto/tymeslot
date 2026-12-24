@@ -22,6 +22,7 @@ defmodule Tymeslot.Availability.Schedules do
   alias Tymeslot.Profiles
   alias Tymeslot.Profiles.ProfileQueries
   alias Tymeslot.Repo
+  alias Tymeslot.SomontoLead
   alias Tymeslot.Utils.TimeRange
   alias Tymeslot.Validation.Constraints
 
@@ -379,7 +380,20 @@ defmodule Tymeslot.Availability.Schedules do
   maps that omit the key (such as the demo provider's) inherit too.
   """
   @spec effective_policy(schedule() | nil, map() | nil, atom()) :: integer()
-  def effective_policy(schedule, meeting_type, key) do
+  # Somonto fork: how far ahead a type can be booked is the lead's to set.
+  def effective_policy(schedule, meeting_type, :advance_booking_days) do
+    case SomontoLead.meeting_type_for(meeting_type) do
+      nil ->
+        own_policy(schedule, meeting_type, :advance_booking_days)
+
+      lead_type ->
+        own_policy(resolve_for_meeting_type(lead_type), lead_type, :advance_booking_days)
+    end
+  end
+
+  def effective_policy(schedule, meeting_type, key), do: own_policy(schedule, meeting_type, key)
+
+  defp own_policy(schedule, meeting_type, key) do
     case meeting_type && Map.get(meeting_type, key) do
       value when is_integer(value) -> value
       _inherit -> policy(schedule, key)

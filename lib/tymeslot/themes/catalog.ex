@@ -42,10 +42,10 @@ defmodule Tymeslot.Themes.Catalog do
   # add no compile-time dependency either.
   @extra_themes Application.compile_env(:tymeslot, :extra_themes, [])
 
-  # Somonto fork: `true` in production, where Somonto sets the design and Quill
-  # is the only theme on offer. A saved or requested other theme is then
+  # Somonto fork: with a lead account (`Tymeslot.SomontoLead`, on in production)
+  # Quill is the only theme on offer. A saved or requested other theme is then
   # unknown and served as the default. Off in tests, which cover every theme.
-  @fixed_design Application.compile_env(:tymeslot, :somonto_fixed_design, false)
+  @fixed_design is_binary(Application.compile_env(:tymeslot, :somonto_lead, nil))
 
   # The facts live in function bodies rather than module attributes, so the
   # spec modules they name stay runtime references: an alias in a module

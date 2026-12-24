@@ -28,6 +28,7 @@ defmodule Tymeslot.Integrations.Calendar.Events do
   alias Tymeslot.MeetingTypes
   alias Tymeslot.MeetingTypes.MeetingTypeSchema
   alias Tymeslot.Profiles.ProfileQueries
+  alias Tymeslot.SomontoLead
 
   require Logger
 
@@ -590,13 +591,24 @@ defmodule Tymeslot.Integrations.Calendar.Events do
   # or meeting types can be booked into: a meeting type on a longer window than
   # the default would otherwise offer slots for dates this range never fetched
   # events for.
+  #
+  # Somonto fork: the lead's windows apply to every host, so they count too.
   defp booking_window_days(%{id: profile_id}, user_id) when is_integer(profile_id) do
+    own = own_booking_window_days(profile_id, user_id)
+
+    case SomontoLead.lead_profile() do
+      nil -> own
+      lead -> max(own, own_booking_window_days(lead.id, lead.user_id))
+    end
+  end
+
+  defp booking_window_days(_profile, _user_id), do: 90
+
+  defp own_booking_window_days(profile_id, user_id) do
     profile_id
     |> Schedules.list_for_profile()
     |> Enum.map(& &1.advance_booking_days)
     |> Enum.concat(List.wrap(MeetingTypes.max_advance_booking_days_override(user_id)))
     |> Enum.max(fn -> 90 end)
   end
-
-  defp booking_window_days(_profile, _user_id), do: 90
 end

@@ -378,22 +378,6 @@ defmodule Tymeslot.ThemeCustomizations do
   end
 
   @doc """
-  Somonto fork: the design of every booking page in production, orange on
-  plain white. Unsaved, so it never touches what an organiser stored.
-  """
-  @spec somonto_customization(theme_id()) :: ThemeCustomizationSchema.t()
-  def somonto_customization(theme_id) do
-    %ThemeCustomizationSchema{
-      theme_id: theme_id,
-      settings: %{
-        "color_scheme" => "sunset",
-        "background_type" => "color",
-        "background_value" => "#ffffff"
-      }
-    }
-  end
-
-  @doc """
   The render tokens for a theme: the saved settings as the spec reads them
   (`Specs.settings/2`: the theme's defaults when nothing is saved, and a
   group's defaults in place of settings it no longer accepts) plus any

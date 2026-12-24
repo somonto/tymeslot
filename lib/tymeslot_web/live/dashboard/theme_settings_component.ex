@@ -26,6 +26,7 @@ defmodule TymeslotWeb.Dashboard.ThemeSettingsComponent do
   alias Tymeslot.BookingPages
   alias Tymeslot.Profiles
   alias Tymeslot.Scheduling.LinkAccessPolicy
+  alias Tymeslot.SomontoLead
   alias TymeslotWeb.Components.Dashboard.BookingPages.UpgradeNotice
   alias TymeslotWeb.Dashboard.ThemeSettings.BookingTextForm
   alias TymeslotWeb.Dashboard.ThemeSettings.PagesComponent
@@ -80,7 +81,14 @@ defmodule TymeslotWeb.Dashboard.ThemeSettingsComponent do
     |> assign(:pages, pages)
     |> assign(:draft_ids, pages |> Enum.reject(&BookingPages.published?/1) |> MapSet.new(& &1.id))
     |> assign(:selected_page, selected_page)
-    |> assign(:read_only, selected_page != nil and not socket.assigns.editable)
+    |> assign(:follows_lead, SomontoLead.follows?(socket.assigns.profile.username))
+    |> then(fn socket ->
+      assign(
+        socket,
+        :read_only,
+        socket.assigns.follows_lead or (selected_page != nil and not socket.assigns.editable)
+      )
+    end)
     |> assign(:page_profile, page_profile(socket.assigns.profile, selected_page))
     |> leave_missing_page(page_param, selected_page)
   end
@@ -115,6 +123,7 @@ defmodule TymeslotWeb.Dashboard.ThemeSettingsComponent do
             </p>
             <.read_only_notice
               :if={@read_only}
+              follows_lead={@follows_lead}
               current_user={@current_user}
               placeholder_components={assigns[:feature_placeholder_components]}
             />
@@ -146,6 +155,7 @@ defmodule TymeslotWeb.Dashboard.ThemeSettingsComponent do
 
           <.read_only_notice
             :if={@read_only}
+            follows_lead={@follows_lead}
             current_user={@current_user}
             placeholder_components={assigns[:feature_placeholder_components]}
           />
@@ -342,6 +352,16 @@ defmodule TymeslotWeb.Dashboard.ThemeSettingsComponent do
 
   attr :current_user, :any, required: true
   attr :placeholder_components, :any, default: nil
+  attr :follows_lead, :boolean, default: false
+
+  # Somonto fork: Somonto's own staff read this, in German only.
+  defp read_only_notice(%{follows_lead: true} = assigns) do
+    ~H"""
+    <p class="mb-6 text-token-sm font-semibold text-tymeslot-600">
+      Das Design gibt Somonto vor. Du kannst es hier nicht ändern.
+    </p>
+    """
+  end
 
   defp read_only_notice(assigns) do
     ~H"""

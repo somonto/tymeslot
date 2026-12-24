@@ -55,9 +55,11 @@ Tymeslot-Version.
 
 ## 1.41.0-somonto.17 (24.12.2026)
 
-Somonto sets the design of every booking page (`:somonto_fixed_design`, on in `config/prod.exs`): Quill is the only theme
-on offer, `?theme=` for another one counts as no request, and colours or backgrounds saved by an organiser stay stored but
-are not used (`Themes.Catalog`, `Demo.NoOp`, `ThemeCustomizations.somonto_customization/1`). No migration.
+Every booking page follows the lead account (`config :tymeslot, :somonto_lead, "beratung"` in `config/prod.exs`,
+`Tymeslot.SomontoLead`; D-439), page by page of the same address, else the lead's profile: design, heading, instruction and the booking window of the meeting type at the same
+address. The greeting is always "Mit <name>.". Quill is the only theme on offer (`Themes.Catalog`), `?theme=` for another
+one counts as no request. What an organiser saved for these stays stored, unused; the dashboard's design screen is
+read-only for everyone but the lead. If the lead's username changes, change the setting. No migration.
 
 ## 1.41.0-somonto.16 (23.12.2026)
 
