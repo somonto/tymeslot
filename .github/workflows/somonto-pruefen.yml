@@ -59,7 +59,7 @@ jobs:
           path: format.diff
       - run: mix compile --warnings-as-errors
       - name: Somonto tests
-        run: mix test test/tymeslot_web/live/themes/somonto_quill_details_test.exs test/tymeslot_web/themes/shared/components/slot_list_test.exs test/tymeslot_web/components/scheduling_og_meta_test.exs test/tymeslot_web/somonto_informal_locale_test.exs test/tymeslot_web/gettext_completeness_test.exs test/tymeslot/locales_test.exs test/tymeslot/integrations/calendar/last_known_events_test.exs --include integration
+        run: mix test test/tymeslot_web/live/themes/somonto_quill_details_test.exs test/tymeslot_web/themes/shared/components/slot_list_test.exs test/tymeslot_web/components/scheduling_og_meta_test.exs test/tymeslot_web/somonto_informal_locale_test.exs test/tymeslot_web/gettext_completeness_test.exs test/tymeslot/locales_test.exs test/tymeslot/integrations/calendar/last_known_events_test.exs test/tymeslot/somonto_fixed_design_test.exs test/tymeslot/themes/catalog_test.exs --include integration
       - run: npm ci --prefix assets
       - name: JS tests
         working-directory: assets

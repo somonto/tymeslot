@@ -79,4 +79,14 @@ defmodule Tymeslot.Themes.CatalogTest do
       end
     end
   end
+
+  describe "offered_themes/2 (Somonto fork: fixed design)" do
+    test "leaves only the default theme when the design is fixed" do
+      shipped = Map.take(Catalog.all(), [:quill, :rhythm, :paper, :folio])
+      assert map_size(shipped) == 4
+
+      assert Map.keys(Catalog.offered_themes(shipped, true)) == [Catalog.default_key()]
+      assert Catalog.offered_themes(shipped, false) == shipped
+    end
+  end
 end

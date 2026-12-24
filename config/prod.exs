@@ -3,6 +3,10 @@ import Config
 # Configure environment
 config :tymeslot, environment: :prod
 
+# Somonto fork: Somonto sets the design of every booking page (Quill, orange on
+# white); organisers cannot pick another theme, colour or background.
+config :tymeslot, :somonto_fixed_design, true
+
 config :tymeslot, TymeslotWeb.Endpoint,
   cache_static_manifest: "priv/static/cache_manifest.json",
   session_signing_salt:

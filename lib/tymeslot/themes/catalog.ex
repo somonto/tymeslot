@@ -42,11 +42,27 @@ defmodule Tymeslot.Themes.Catalog do
   # add no compile-time dependency either.
   @extra_themes Application.compile_env(:tymeslot, :extra_themes, [])
 
+  # Somonto fork: `true` in production, where Somonto sets the design and Quill
+  # is the only theme on offer. A saved or requested other theme is then
+  # unknown and served as the default. Off in tests, which cover every theme.
+  @fixed_design Application.compile_env(:tymeslot, :somonto_fixed_design, false)
+
   # The facts live in function bodies rather than module attributes, so the
   # spec modules they name stay runtime references: an alias in a module
   # attribute would make the Catalog, and everything that reads it at compile
   # time, depend on the specs at compile time.
-  defp themes, do: merge_extra_themes!(shipped_themes(), @extra_themes)
+  defp themes do
+    shipped_themes()
+    |> offered_themes(@fixed_design)
+    |> merge_extra_themes!(@extra_themes)
+  end
+
+  # Public (and undocumented) so a test can ask for the fixed design.
+  @doc false
+  @spec offered_themes(%{theme_key() => map()}, boolean()) :: %{theme_key() => map()}
+  def offered_themes(shipped, fixed_design?) do
+    if fixed_design?, do: Map.take(shipped, [@default_key]), else: shipped
+  end
 
   defp shipped_themes do
     %{

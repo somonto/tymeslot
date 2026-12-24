@@ -53,6 +53,12 @@ Tymeslot-Version.
   wieder grüne Tests meldet der Lauf als `GREEN`, die Zeile fliegt dann raus. Beim monatlichen Nachziehen: neue
   `NEW`-Zeilen ansehen, echte Brüche beheben, nur Prüfungen des alten Ablaufs in die Liste.
 
+## 1.41.0-somonto.17 (24.12.2026)
+
+Somonto sets the design of every booking page (`:somonto_fixed_design`, on in `config/prod.exs`): Quill is the only theme
+on offer, `?theme=` for another one counts as no request, and colours or backgrounds saved by an organiser stay stored but
+are not used (`Themes.Catalog`, `Demo.NoOp`, `ThemeCustomizations.somonto_customization/1`). No migration.
+
 ## 1.41.0-somonto.16 (23.12.2026)
 
 Booking page keeps showing free times when a calendar cannot be read: busy times from the last successful sync (at most

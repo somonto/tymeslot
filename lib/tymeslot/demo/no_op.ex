@@ -45,7 +45,11 @@ defmodule Tymeslot.Demo.NoOp do
   @impl Tymeslot.Demo.Behaviour
   def get_theme_customization(scope, theme_id)
       when (is_integer(scope) or is_tuple(scope)) and is_binary(theme_id) do
-    ThemeCustomizations.get_by_profile_and_theme(scope, theme_id)
+    # Somonto fork: with the fixed design every page looks the same, whatever
+    # colours or background its organiser saved.
+    if Application.get_env(:tymeslot, :somonto_fixed_design, false),
+      do: ThemeCustomizations.somonto_customization(theme_id),
+      else: ThemeCustomizations.get_by_profile_and_theme(scope, theme_id)
   end
 
   @impl Tymeslot.Demo.Behaviour
